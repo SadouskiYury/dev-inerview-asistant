@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q11-1
-    skill: Кеширование
-    prompt: "Инвалидация прошла, но кеш снова показывает старую цену. Что верно?"
-    options:
-      - text: "Читатель мог записать старую цену после удаления ключа."
-        correct: true
-        explanation: "Данные могли быть прочитаны до commit новой цены."
-      - text: "Ключ с версией может отделить позднее заполнение от новой записи."
-        correct: true
-        explanation: "Читатель должен узнать актуальную версию из надёжного источника."
-      - text: "TTL jitter гарантирует один пересчёт для одного горячего ключа."
-        correct: false
-        explanation: "Он разносит истечение разных ключей, но не координирует одновременный miss."
-  - id: q11-2
-    skill: Кеширование
-    prompt: "Cache-aside выдал cache miss сразу ста запросам. Что уменьшит нагрузку на БД?"
-    options:
-      - text: "Объединить конкурентные загрузки одного ключа."
-        correct: true
-        explanation: "Single flight позволяет одному запросу наполнить кеш, а остальным дождаться результата."
-      - text: "Попросить все запросы повторить чтение БД одновременно."
-        correct: false
-        explanation: "Это увеличит нагрузку во время stampede."
-      - text: "Разбросать TTL между разными ключами, которые часто созданы вместе."
-        correct: true
-        explanation: "Jitter уменьшает синхронное истечение нескольких ключей."
-  - id: q11-3
-    skill: Кеширование
-    prompt: "Какая особенность важна при выборе write-behind?"
-    options:
-      - text: "Успешная запись в кеш всегда означает commit в основной БД."
-        correct: false
-        explanation: "Основное хранилище обновляется позже."
-      - text: "При неустойчивом буфере возможна потеря ещё не записанных данных."
-        correct: true
-        explanation: "Нужно явно определить durable buffer и поведение после сбоя."
-      - text: "Write-behind автоматически устраняет любую гонку чтения."
-        correct: false
-        explanation: "Консистентность чтений зависит от порядка обновлений и инвалидации."
+- id: q11-1
+  skill: Caching
+  prompt: An old price reappears after cache invalidation. What could explain or prevent this?
+  options:
+  - text: A reader populated the cache after deletion with an earlier value.
+    correct: true
+    explanation: Its read may predate the price commit.
+  - text: Versioned keys can isolate stale writes.
+    correct: true
+    explanation: Readers must obtain the current version reliably.
+  - text: TTL jitter guarantees one recomputation per hot key.
+    correct: false
+    explanation: It spreads expirations across keys without coordinating misses.
+- id: q11-2
+  skill: Caching
+  prompt: A hundred simultaneous cache-aside misses hit a database. How can future bursts be reduced?
+  options:
+  - text: Coalesce concurrent loads per key.
+    correct: true
+    explanation: One request fetches data while others wait.
+  - text: Retry every database read simultaneously.
+    correct: false
+    explanation: This amplifies the stampede.
+  - text: Jitter TTLs for keys created together.
+    correct: true
+    explanation: Staggering expirations reduces synchronized misses.
+- id: q11-3
+  skill: Caching
+  prompt: A service acknowledges writes through a write-behind cache. What risk matters?
+  options:
+  - text: Cache success guarantees a database commit.
+    correct: false
+    explanation: Persistence occurs later.
+  - text: A volatile buffer can lose pending writes.
+    correct: true
+    explanation: Define durability and recovery requirements.
+  - text: Write-behind prevents every read race.
+    correct: false
+    explanation: Ordering and invalidation still matter.

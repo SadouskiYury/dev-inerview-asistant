@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q25-1
-    skill: Конкурентность
-    prompt: "Четыре процесса Puma имеют по семафору на три permits. Что верно?"
-    options:
-      - text: "Такой семафор задаёт лимит ровно 12 запросов в секунду."
-        correct: false
-        explanation: "Он ограничивает одновременность, а не частоту."
-      - text: "Эти процессы вместе могут открыть до 12 одновременных обращений."
-        correct: true
-        explanation: "Лимиты действуют независимо по процессам."
-      - text: "Для общего лимита нужна общая точка координации."
-        correct: true
-        explanation: "Память и permits не разделяются между workers."
-  - id: q25-2
-    skill: Конкурентность
-    prompt: "Несколько Ruby threads увеличивают общий счётчик. Какая проверка уместна?"
-    options:
-      - text: "GVL автоматически делает всю операцию count += 1 атомарной по контракту."
-        correct: false
-        explanation: "GVL не гарантирует атомарность составного действия приложения."
-      - text: "Mutex должен защищать чтение и запись счётчика одной критической секцией."
-        correct: true
-        explanation: "Если защитить только запись, поток всё ещё может посчитать значение по устаревшей копии."
-      - text: "Mutex одного процесса защищает счётчик другого Puma worker."
-        correct: false
-        explanation: "Процессы не делят один Ruby Mutex."
-  - id: q25-3
-    skill: Конкурентность
-    prompt: "Двадцать задач одновременно требуют SQL, а pool содержит пять соединений. Что произойдёт?"
-    options:
-      - text: "Часть задач может ждать свободное соединение или получить timeout."
-        correct: true
-        explanation: "Пул ограничивает число одновременно выданных соединений."
-      - text: "Можно ограничить число одновременных SQL-задач и измерять pool wait."
-        correct: true
-        explanation: "Backpressure снижает очередь за ограниченным ресурсом."
-      - text: "Увеличение числа threads гарантированно увеличит пропускную способность базы."
-        correct: false
-        explanation: "Дополнительные threads могут только увеличить конкуренцию и ожидание."
+- id: q25-1
+  skill: Concurrency
+  prompt: Each of four Puma processes has a local semaphore with three permits for outbound calls. What follows?
+  options:
+  - text: The exact rate limit is 12 calls per second.
+    correct: false
+    explanation: Semaphores constrain concurrency rather than frequency.
+  - text: Together the processes can make up to 12 concurrent calls.
+    correct: true
+    explanation: Each process has an independent limit.
+  - text: A shared dynamic limit requires coordination.
+    correct: true
+    explanation: Workers do not share local permits.
+- id: q25-2
+  skill: Concurrency
+  prompt: Several Ruby threads increment one shared counter. What should code review require?
+  options:
+  - text: Assume the GVL guarantees atomic count += 1.
+    correct: false
+    explanation: The GVL provides no such compound-operation contract.
+  - text: Protect both read and write within one mutex critical section.
+    correct: true
+    explanation: Locking only the write still permits stale reads.
+  - text: Use one process's Ruby Mutex to protect another Puma worker.
+    correct: false
+    explanation: Separate processes do not share that mutex.
+- id: q25-3
+  skill: Concurrency
+  prompt: Twenty simultaneous tasks need SQL access through a five-connection pool. What should you expect or do?
+  options:
+  - text: Some tasks may wait or time out.
+    correct: true
+    explanation: Only five connections can be checked out at once.
+  - text: Limit concurrent SQL work and measure pool wait time.
+    correct: true
+    explanation: Backpressure limits queuing for a scarce resource.
+  - text: Adding threads guarantees greater database throughput.
+    correct: false
+    explanation: Contention and waiting can increase instead.

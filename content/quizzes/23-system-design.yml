@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q23-1
-    skill: Checkout
-    prompt: "Что входит в устойчивый checkout между оплатой и складом?"
-    options:
-      - text: "Явно хранить промежуточный статус и подтвердить заказ только после оплаты и резерва."
-        correct: true
-        explanation: "Пользователь не получит обещание, которого система пока не может выполнить."
-      - text: "Использовать ID для защиты платежа и резерва от повторов."
-        correct: true
-        explanation: "У каждой операции есть собственная граница фиксации."
-      - text: "Показывать наличие из кеша как достаточное доказательство, что заказ можно подтвердить."
-        correct: false
-        explanation: "Витрина может отставать, резерв проверяется отдельно."
-  - id: q23-2
-    skill: Checkout
-    prompt: "Как сформулировать инвариант checkout, если SKU остался в одном экземпляре?"
-    options:
-      - text: "Сумма подтверждённых резервов не должна превысить доступный остаток."
-        correct: true
-        explanation: "Это проверяемое бизнес-требование, определяющее границу атомарности."
-      - text: "Все чтения каталога должны брать lock на строку товара."
-        correct: false
-        explanation: "Свежесть каталога и корректность резерва требуют разных решений."
-      - text: "Повтор запроса с тем же ключом не должен создавать новый резерв."
-        correct: true
-        explanation: "Клиенты могут повторять операции после timeout."
-  - id: q23-3
-    skill: Checkout
-    prompt: "Как спроектировать checkout при недоступности рекомендации товаров?"
-    options:
-      - text: "Оставить покупку доступной и скрыть необязательный блок рекомендаций."
-        correct: true
-        explanation: "Недоступность второстепенной зависимости не обязана срывать продажу."
-      - text: "Считать любой checkout успешным при сбое любой зависимости."
-        correct: false
-        explanation: "Для списания и резерва нужны отдельные гарантии."
-      - text: "Ждать рекомендации без дедлайна."
-        correct: false
-        explanation: "Это удерживает ресурсы и ухудшает latency основного потока."
+- id: q23-1
+  skill: Checkout
+  prompt: Checkout coordinates payment and inventory. How should it handle partial completion?
+  options:
+  - text: Persist intermediate status and confirm only after both operations succeed.
+    correct: true
+    explanation: Avoid promising an unfulfilled order.
+  - text: Give payment and reservation independent deduplication IDs.
+    correct: true
+    explanation: Each operation commits separately.
+  - text: Treat cached availability as sufficient proof to confirm.
+    correct: false
+    explanation: Inventory displays can lag behind reservations.
+- id: q23-2
+  skill: Checkout
+  prompt: Only one unit of a SKU remains. Which checkout invariants protect inventory?
+  options:
+  - text: Confirmed reservations must not exceed available stock.
+    correct: true
+    explanation: This defines a testable atomicity requirement.
+  - text: Every catalog read must lock the product row.
+    correct: false
+    explanation: Catalog freshness and reservation correctness differ.
+  - text: Reusing a request key must not create another reservation.
+    correct: true
+    explanation: Clients may retry after timeouts.
+- id: q23-3
+  skill: Checkout
+  prompt: The optional product recommendation service is unavailable. How should checkout respond?
+  options:
+  - text: Hide recommendations and continue the purchase.
+    correct: true
+    explanation: This dependency is optional.
+  - text: Declare success when any dependency fails.
+    correct: false
+    explanation: Payment and inventory still need guarantees.
+  - text: Wait indefinitely for recommendations.
+    correct: false
+    explanation: This wastes capacity and delays checkout.

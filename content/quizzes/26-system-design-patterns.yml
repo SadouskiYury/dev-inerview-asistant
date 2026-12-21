@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q26-1
-    skill: Устойчивость
-    prompt: "Склад начал отвечать за пять секунд, три слоя подряд повторяют запрос. Что поможет?"
-    options:
-      - text: "Назначить общий deadline и один слой повторов с backoff и jitter."
-        correct: true
-        explanation: "Это ограничивает время и уменьшает лавину запросов."
-      - text: "Ограничить число одновременных обращений отдельным bulkhead."
-        correct: true
-        explanation: "Зависшие вызовы не займут все ресурсы приложения."
-      - text: "При таймауте списания всегда создать новую попытку с новым ключом."
-        correct: false
-        explanation: "Исход предыдущего запроса неизвестен, поэтому возможен дубль."
-  - id: q26-2
-    skill: Устойчивость
-    prompt: "Партнёрское API резко замедлилось, а обработчики webhook занимают все пуловые ресурсы. Что выбрать?"
-    options:
-      - text: "Бесконечные retry без backoff."
-        correct: false
-        explanation: "Это увеличивает нагрузку на замедлившийся сервис."
-      - text: "Bulkhead отделяет пул ресурсоёмкой зависимости от обычных операций."
-        correct: true
-        explanation: "Сбой ограничивается выделенной группой ресурсов."
-      - text: "Timeout завершает отдельный вызов, circuit breaker реагирует на серию сбоев."
-        correct: true
-        explanation: "У этих механизмов разные точки применения."
-  - id: q26-3
-    skill: Устойчивость
-    prompt: "Запросы одного клиента идут всплесками. Какой rate limit позволяет ограниченный burst и заданную среднюю скорость?"
-    options:
-      - text: "Token Bucket с настраиваемой ёмкостью и скоростью пополнения."
-        correct: true
-        explanation: "Скопившиеся токены разрешают короткий burst, refill задаёт скорость в среднем."
-      - text: "Circuit Breaker с большим timeout."
-        correct: false
-        explanation: "Breaker управляет вызовами при деградации зависимости."
-      - text: "Повтор запроса до тех пор, пока ограничение не сработает."
-        correct: false
-        explanation: "Retry не задаёт допустимую скорость входящих запросов."
+- id: q26-1
+  skill: Resilience
+  prompt: Inventory calls now take five seconds and three service layers retry them. How can checkout contain the impact?
+  options:
+  - text: Set an overall deadline and retry at one layer with jittered backoff.
+    correct: true
+    explanation: This bounds latency and reduces retry amplification.
+  - text: Use a bulkhead to cap concurrent calls.
+    correct: true
+    explanation: Stalled calls cannot consume every resource.
+  - text: Always retry a timed-out debit with a new key.
+    correct: false
+    explanation: An uncertain outcome risks duplicate charges.
+- id: q26-2
+  skill: Resilience
+  prompt: A partner API slows down and webhook handlers consume all pooled resources. Which safeguards help?
+  options:
+  - text: Retry forever without backoff.
+    correct: false
+    explanation: This amplifies downstream load.
+  - text: Isolate the dependency in a dedicated pool using a bulkhead.
+    correct: true
+    explanation: Failures consume a bounded resource allocation.
+  - text: Use a timeout per call and a circuit breaker for repeated failures.
+    correct: true
+    explanation: These mechanisms react at different scopes.
+- id: q26-3
+  skill: Resilience
+  prompt: One client sends requests in bursts. Which limiter permits bounded bursts while enforcing a sustained average rate?
+  options:
+  - text: A token bucket with configurable capacity and refill rate.
+    correct: true
+    explanation: Saved tokens permit bursts while refill controls sustained throughput.
+  - text: A circuit breaker with a long timeout.
+    correct: false
+    explanation: It responds to dependency failures.
+  - text: Retry until a limit triggers.
+    correct: false
+    explanation: Retries cannot define the allowed arrival rate.

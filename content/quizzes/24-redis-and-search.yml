@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q24-1
-    skill: Redis
-    prompt: "Какие утверждения верны?"
-    options:
-      - text: "Elasticsearch refresh влияет на видимость документа в поиске."
-        correct: true
-        explanation: "Это отдельный этап от доставки события из БД."
-      - text: "Одна ошибка команды в исполняемом MULTI/EXEC откатывает соседние команды."
-        correct: false
-        explanation: "Redis не выполняет такой откат."
-      - text: "Истёкший Redis lease не мешает проснувшемуся worker попытаться записать результат."
-        correct: true
-        explanation: "Хранилищу может понадобиться проверка версии или fencing."
-  - id: q24-2
-    skill: Индексация
-    prompt: "PostgreSQL сохранил товар, но поиск его ещё не видит. Что верно?"
-    options:
-      - text: "Нужно отменить исходную транзакцию при любом lag поиска."
-        correct: false
-        explanation: "Индекс может обновляться отдельно по согласованному SLA."
-      - text: "Elasticsearch может быть асинхронной поисковой проекцией."
-        correct: true
-        explanation: "Видимость зависит от доставки обновления и refresh индекса."
-      - text: "При очереди обновлений полезно измерять lag между записью и проекцией."
-        correct: true
-        explanation: "Так можно наблюдать фактическую свежесть поиска."
-  - id: q24-3
-    skill: Блокировки
-    prompt: "Worker продержал Redis lease дольше TTL, и его работу начал другой worker. Что верно?"
-    options:
-      - text: "Первый worker может продолжать работу после потери lease."
-        correct: true
-        explanation: "Истечение Redis-ключа не останавливает процесс."
-      - text: "Удаление ключа без проверки токена всегда безопасно."
-        correct: false
-        explanation: "Первый worker может удалить lease второго владельца."
-      - text: "Для критичной записи стоит проверять fencing token или DB invariant."
-        correct: true
-        explanation: "Хранилище должно уметь отклонить просрочившегося исполнителя или дубль операции."
+- id: q24-1
+  skill: Redis
+  prompt: A Redis worker pipeline updates an Elasticsearch index. Which guarantees matter?
+  options:
+  - text: Elasticsearch refresh affects search visibility.
+    correct: true
+    explanation: Refresh is separate from event delivery.
+  - text: One runtime command error during MULTI/EXEC rolls back neighboring commands.
+    correct: false
+    explanation: Redis does not provide this rollback.
+  - text: An expired Redis lease cannot prevent a paused worker from attempting a write.
+    correct: true
+    explanation: Storage may need version checks or fencing.
+- id: q24-2
+  skill: Indexing
+  prompt: PostgreSQL committed a product but search cannot find it yet. Which statements hold?
+  options:
+  - text: Any search lag requires reversing the source transaction.
+    correct: false
+    explanation: Search may have a separate freshness target.
+  - text: Elasticsearch may be an asynchronous projection.
+    correct: true
+    explanation: Visibility depends on delivery and index refresh.
+  - text: Measure lag from commit to searchable projection.
+    correct: true
+    explanation: This tracks actual search freshness.
+- id: q24-3
+  skill: Locking
+  prompt: A Redis lease expires and a second worker takes over. What should the service anticipate?
+  options:
+  - text: The first worker may continue running.
+    correct: true
+    explanation: Key expiry cannot stop a process.
+  - text: Deleting the key without checking ownership is always safe.
+    correct: false
+    explanation: The former owner may delete the new lease.
+  - text: Enforce fencing or a database invariant for critical writes.
+    correct: true
+    explanation: Storage must reject stale or duplicate effects.

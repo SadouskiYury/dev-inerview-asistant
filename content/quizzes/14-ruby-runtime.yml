@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q14-1
-    skill: Method lookup
-    prompt: "Что верно для Ruby method lookup и lambda?"
-    options:
-      - text: "prepend даёт модулю возможность обернуть метод класса через super."
-        correct: true
-        explanation: "Модуль стоит в цепочке lookup перед классом."
-      - text: "return внутри lambda завершает саму lambda."
-        correct: true
-        explanation: "У неё методоподобная семантика возврата."
-      - text: "include помещает модуль перед самим классом."
-        correct: false
-        explanation: "У include модуль идёт после класса."
-  - id: q14-2
-    skill: Конкурентность
-    prompt: "Что верно о выборе threads, fibers и Ractors в CRuby?"
-    options:
-      - text: "Fiber может приостановиться и продолжиться в том же потоке."
-        correct: true
-        explanation: "В примере yield отдаёт управление, а следующий resume продолжает блок."
-      - text: "Добавление fibers само по себе запускает Ruby-вычисления на нескольких ядрах."
-        correct: false
-        explanation: "Fiber даёт кооперативную конкурентность внутри потока."
-      - text: "Ractors допускают параллельное исполнение Ruby с ограничениями на разделение объектов."
-        correct: true
-        explanation: "Передача сообщений и shareable-данные задают границу между Ractors."
-  - id: q14-3
-    skill: Конкурентность
-    prompt: "Что верно о Fiber и Ractor в CRuby?"
-    options:
-      - text: "Fiber позволяет приостанавливать и возобновлять выполнение."
-        correct: true
-        explanation: "С подходящим scheduler это полезно для конкурентного ожидания I/O."
-      - text: "Fiber сам запускает CPU-bound код параллельно на разных ядрах."
-        correct: false
-        explanation: "Кооперативное переключение не даёт такого параллелизма."
-      - text: "Ractor ограничивает совместное использование mutable state."
-        correct: true
-        explanation: "Для обмена используют сообщения и правила shareability."
+- id: q14-1
+  skill: Method lookup
+  prompt: A Ruby class uses modules and lambdas. Which execution rules apply?
+  options:
+  - text: A prepended module can wrap a class method via super.
+    correct: true
+    explanation: Lookup reaches the module before the class.
+  - text: A return inside a lambda exits that lambda.
+    correct: true
+    explanation: Lambda return behaves like method return.
+  - text: An included module precedes the class.
+    correct: false
+    explanation: Lookup checks the class first.
+- id: q14-2
+  skill: Concurrency
+  prompt: A CRuby service handles network waits and CPU-heavy work. Which concurrency claims are accurate?
+  options:
+  - text: A Fiber can suspend and resume on the same thread.
+    correct: true
+    explanation: Yield hands off control until resume.
+  - text: Adding fibers alone runs Ruby computation across cores.
+    correct: false
+    explanation: Fibers cooperate within a thread.
+  - text: Ractors allow parallel Ruby execution under sharing restrictions.
+    correct: true
+    explanation: Messages and shareable objects cross isolation boundaries.
+- id: q14-3
+  skill: Concurrency
+  prompt: Which CRuby guarantees matter when choosing between Fiber and Ractor?
+  options:
+  - text: A Fiber supports suspension and resumption.
+    correct: true
+    explanation: A scheduler can use this for concurrent I/O.
+  - text: A Fiber automatically parallelizes CPU work across cores.
+    correct: false
+    explanation: Cooperative scheduling gives no such guarantee.
+  - text: Ractors restrict shared mutable state.
+    correct: true
+    explanation: Communication follows messaging and shareability rules.

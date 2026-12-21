@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q15-1
-    skill: Загрузка связей
-    prompt: "Выводим 20 заказов и обращаемся к order.author для каждого. Что помогает предотвратить N+1?"
-    options:
-      - text: "Сравнить число SQL-запросов до и после."
-        correct: true
-        explanation: "Так видно, остался ли запрос на каждый заказ."
-      - text: "Достаточно вызвать joins(:author), association cache заполняется автоматически."
-        correct: false
-        explanation: "JOIN сам по себе не заполняет ассоциацию."
-      - text: "Загрузить авторов через preload(:author)."
-        correct: true
-        explanation: "Ассоциации будут загружены заранее."
-  - id: q15-2
-    skill: Загрузка связей
-    prompt: "Как выбрать пользователей с опубликованными постами и вывести все их посты?"
-    options:
-      - text: "JOIN с фильтром по published выбирает подходящих пользователей."
-        correct: true
-        explanation: "SQL проверяет условие на связанной таблице."
-      - text: "Для уникальных пользователей при совпадении нескольких постов подходит distinct."
-        correct: true
-        explanation: "Один пользователь может соответствовать нескольким строкам SQL JOIN."
-      - text: "JOIN автоматически загрузит все посты в association cache."
-        correct: false
-        explanation: "Отдельный preload загружает связь для вывода."
-  - id: q15-3
-    skill: Массовые операции
-    prompt: "Нужно массово поменять флаг у многих пользователей. Что важно знать об in_batches.update_all?"
-    options:
-      - text: "Обработка идёт порциями."
-        correct: true
-        explanation: "in_batches отдаёт relation для каждой порции."
-      - text: "Для каждой строки выполняется обычный цикл save с validations и callbacks."
-        correct: false
-        explanation: "update_all делает SQL-обновление без обычных model callbacks."
-      - text: "Если обязательное поведение живёт в model callbacks, стоит выбрать другой путь."
-        correct: true
-        explanation: "Батчи моделей позволяют явно запустить нужное поведение."
+- id: q15-1
+  skill: Association loading
+  prompt: A Rails view loops through 20 orders and reads order.author. How would you address N+1 queries?
+  options:
+  - text: Compare SQL query counts before and after the change.
+    correct: true
+    explanation: This exposes remaining per-order queries.
+  - text: Use joins(:author) alone to populate association caches.
+    correct: false
+    explanation: A join alone does not hydrate associations.
+  - text: Use preload(:author).
+    correct: true
+    explanation: Rails fetches the associations in advance.
+- id: q15-2
+  skill: Association loading
+  prompt: Select users with published posts, then render all their posts. Which Active Record statements hold?
+  options:
+  - text: Join posts and filter on published to select users.
+    correct: true
+    explanation: SQL can test conditions on the joined table.
+  - text: Use distinct when several posts match one user.
+    correct: true
+    explanation: Joins may repeat a user.
+  - text: The join automatically caches all posts.
+    correct: false
+    explanation: Preload separately to render every post.
+- id: q15-3
+  skill: Bulk operations
+  prompt: A maintenance job changes a flag for many users via in_batches.update_all. What should reviewers know?
+  options:
+  - text: Updates run in batches.
+    correct: true
+    explanation: Each batch provides a relation.
+  - text: Every row runs save with validations and callbacks.
+    correct: false
+    explanation: update_all issues SQL directly.
+  - text: Choose a different approach if model callbacks are mandatory.
+    correct: true
+    explanation: Iterating models allows explicit lifecycle processing.

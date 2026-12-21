@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q05-1
-    skill: Репликация
-    prompt: "Реплика ещё не показывает только что сохранённый заказ. Что относится к этой проблеме?"
-    options:
-      - text: "Направить чтение с требованием read-your-writes на primary."
-        correct: true
-        explanation: "Primary уже зафиксировал заказ."
-      - text: "Измерить отставание реплики."
-        correct: true
-        explanation: "Она могла не применить изменение к моменту чтения."
-      - text: "Секционировать таблицу по месяцу, чтобы реплика сразу получила запись."
-        correct: false
-        explanation: "Partitioning не устанавливает гарантию свежести реплики."
-  - id: q05-2
-    skill: Репликация
-    prompt: "Сразу после записи профиля чтение с реплики показывает старое имя. Что верно?"
-    options:
-      - text: "Partitioning таблицы устранит lag реплики."
-        correct: false
-        explanation: "Партиционирование решает другую задачу."
-      - text: "Асинхронная реплика могла ещё не применить изменение."
-        correct: true
-        explanation: "Запись уже видна на primary, а replica replay может отставать."
-      - text: "Для read-your-writes можно направить нужное чтение на primary."
-        correct: true
-        explanation: "Это сохраняет ожидаемое поведение после записи."
-  - id: q05-3
-    skill: Шардирование
-    prompt: "Что произойдёт при шардировании по tournament_id, если один турнир генерирует половину всего трафика?"
-    options:
-      - text: "Один shard может стать горячим."
-        correct: true
-        explanation: "Все операции с одним ключом идут в один shard при таком распределении."
-      - text: "Добавление shard автоматически делит этот турнир между узлами."
-        correct: false
-        explanation: "Для деления одного ключа нужна другая схема."
-      - text: "Репликация гарантированно уберёт перегрузку записи."
-        correct: false
-        explanation: "Репликация чтения не делит write load той же записи."
+- id: q05-1
+  skill: Replication
+  prompt: A customer cannot see a newly committed order on a replica. What would help?
+  options:
+  - text: Route reads requiring read-your-writes to the primary.
+    correct: true
+    explanation: The primary has committed the order.
+  - text: Measure replication lag.
+    correct: true
+    explanation: Replay may be behind.
+  - text: Partition orders by month to guarantee immediate visibility.
+    correct: false
+    explanation: Partitioning offers no freshness guarantee.
+- id: q05-2
+  skill: Replication
+  prompt: A profile page reads an old name from a replica just after a successful update. What explains or fixes this?
+  options:
+  - text: Partitioning eliminates replication lag.
+    correct: false
+    explanation: It changes data layout.
+  - text: Asynchronous replay may be behind.
+    correct: true
+    explanation: The primary can expose changes before replicas.
+  - text: Read the profile from the primary after updates.
+    correct: true
+    explanation: This provides read-your-writes.
+- id: q05-3
+  skill: Sharding
+  prompt: A leaderboard shards by tournament_id. One tournament generates half the traffic. What follows?
+  options:
+  - text: One shard may become overloaded.
+    correct: true
+    explanation: All operations on that key target one shard.
+  - text: Adding a shard automatically splits the tournament.
+    correct: false
+    explanation: Splitting a single key requires a different scheme.
+  - text: Read replicas guarantee relief from write overload.
+    correct: false
+    explanation: They cannot divide writes to one record.

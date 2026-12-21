@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q03-1
-    skill: JOIN
-    prompt: "Нужен список всех заказов с числом позиций, включая пустые черновики. Что подойдёт?"
-    options:
-      - text: "COUNT(order_items.id) для числа позиций."
-        correct: true
-        explanation: "NULL из пустой правой стороны не попадёт в сумму."
-      - text: "COUNT(*) вернёт 0 для пустого заказа."
-        correct: false
-        explanation: "LEFT JOIN сохраняет одну результирующую строку заказа."
-      - text: "LEFT JOIN от orders к order_items."
-        correct: true
-        explanation: "Он сохранит заказ без совпавшей позиции."
-  - id: q03-2
-    skill: Связи
-    prompt: "Что позволяет явно смоделировать таблица order_items?"
-    options:
-      - text: "Один заказ с несколькими позициями."
-        correct: true
-        explanation: "Каждая позиция хранит свой order_id."
-      - text: "Ограничение количества с CHECK (quantity > 0)."
-        correct: true
-        explanation: "СУБД проверяет локальный инвариант при записи."
-      - text: "Существование заказа без внешнего ключа."
-        correct: false
-        explanation: "Для гарантии на уровне БД нужна ссылка через foreign key."
-  - id: q03-3
-    skill: JOIN
-    prompt: "Все игроки должны остаться в выборке, даже если у некоторых ещё нет результатов. Что подходит?"
-    options:
-      - text: "INNER JOIN от players к results."
-        correct: false
-        explanation: "Игроки без совпадающих результатов исчезнут."
-      - text: "LEFT JOIN от players к results."
-        correct: true
-        explanation: "В результате останутся строки игроков с NULL в полях отсутствующего результата."
-      - text: "WHERE results.score > 0 после LEFT JOIN сохранит всех игроков."
-        correct: false
-        explanation: "Условие в WHERE отфильтрует строки с NULL score."
+- id: q03-1
+  skill: JOIN
+  prompt: List all orders with line item counts, including empty drafts. Group by order ID. Which choices work together?
+  options:
+  - text: Count order_items.id.
+    correct: true
+    explanation: COUNT ignores nulls.
+  - text: COUNT(*) gives zero for empty drafts.
+    correct: false
+    explanation: An outer join still returns one row.
+  - text: LEFT JOIN orders to order_items.
+    correct: true
+    explanation: Unmatched orders remain.
+- id: q03-2
+  skill: Relationships
+  prompt: What can an order_items table explicitly model?
+  options:
+  - text: Several items per order.
+    correct: true
+    explanation: Many rows can share an order_id.
+  - text: Positive quantities via CHECK (quantity > 0) on a non-null column.
+    correct: true
+    explanation: The database checks each write.
+  - text: Guaranteed parent existence through an unchecked order_id.
+    correct: false
+    explanation: Use a foreign key.
+- id: q03-3
+  skill: JOIN
+  prompt: A leaderboard must include every player, even without results. Which query preserves them?
+  options:
+  - text: INNER JOIN players to results.
+    correct: false
+    explanation: Unmatched players disappear.
+  - text: LEFT JOIN players to results.
+    correct: true
+    explanation: Missing results produce nulls.
+  - text: LEFT JOIN followed by WHERE results.score > 0.
+    correct: false
+    explanation: The predicate rejects nulls.

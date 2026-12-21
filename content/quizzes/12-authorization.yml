@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q12-1
-    skill: Авторизация
-    prompt: "Администратор отозвал право утверждения, пока job ждала запуска. Что верно?"
-    options:
-      - text: "Scope ограничивает список, policy проверяет конкретное действие над счётом."
-        correct: true
-        explanation: "Оба слоя должны соблюдать согласованные правила видимости."
-      - text: "Скрытая кнопка утверждения сама защищает сервер."
-        correct: false
-        explanation: "Backend обязан проверить полномочия при выполнении команды."
-      - text: "Перед утверждением job заново проверяет permission в нужном tenant."
-        correct: true
-        explanation: "Доступ мог измениться после enqueue."
-  - id: q12-2
-    skill: Авторизация
-    prompt: "Что нужно проверить, когда провайдер отправил webhook о платеже?"
-    options:
-      - text: "Действительность подписи на исходном теле согласно контракту провайдера."
-        correct: true
-        explanation: "Подпись связывает проверку с конкретным payload."
-      - text: "Уникальность event ID при записи бизнес-эффекта."
-        correct: true
-        explanation: "Валидное событие всё ещё может прийти повторно."
-      - text: "Наличие любого валидного JWT автоматически подтверждает подлинность тела."
-        correct: false
-        explanation: "Подписанный JWT защищает свои claims."
-  - id: q12-3
-    skill: Авторизация
-    prompt: "На странице 50 заказов, для каждого нужна кнопка отмены. Как сократить запросы за правами?"
-    options:
-      - text: "Загрузить набор прав текущего actor один раз на запрос."
-        correct: true
-        explanation: "Политика может использовать готовый набор и применить проверки к каждому заказу."
-      - text: "Пропустить проверку в API, если кнопка скрыта."
-        correct: false
-        explanation: "Решение должно проверяться при выполнении операции независимо от UI."
-      - text: "Подгрузить ассоциации ресурсов, которые читает policy."
-        correct: true
-        explanation: "Так можно убрать отдельные запросы на каждом объекте."
+- id: q12-1
+  skill: Authorization
+  prompt: An administrator revokes invoice approval permission while a job waits in the queue. How should the service enforce access?
+  options:
+  - text: Scope visible invoices and check each action through a policy.
+    correct: true
+    explanation: Visibility and action checks must agree.
+  - text: Hiding the approval button protects the server.
+    correct: false
+    explanation: Enforce permissions on the backend.
+  - text: Recheck tenant-specific permission when executing the job.
+    correct: true
+    explanation: Access can change after enqueueing.
+- id: q12-2
+  skill: Authorization
+  prompt: A provider signs payment webhooks over the raw body. What should the receiver verify?
+  options:
+  - text: Validate the signature against the original bytes per provider contract.
+    correct: true
+    explanation: The signature binds the payload.
+  - text: Enforce unique event IDs when applying business effects.
+    correct: true
+    explanation: Authentic events can arrive twice.
+  - text: Any valid JWT automatically authenticates the body.
+    correct: false
+    explanation: A JWT protects its own claims.
+- id: q12-3
+  skill: Authorization
+  prompt: Each of 50 orders needs a permission-dependent cancel button. How can Rails avoid repeated authorization queries safely?
+  options:
+  - text: Load the actor's permissions once per request.
+    correct: true
+    explanation: Policies can reuse them for each order.
+  - text: Skip API checks when the button is hidden.
+    correct: false
+    explanation: Every cancellation needs authorization.
+  - text: Preload associations required by the policy.
+    correct: true
+    explanation: This avoids per-order queries.

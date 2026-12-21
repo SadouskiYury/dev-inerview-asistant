@@ -1,13 +1,13 @@
 <section class="snapshot" data-controller="snapshot" aria-labelledby="snapshot-title">
-  <h2 id="snapshot-title">Когда меняется результат SELECT?</h2>
-  <p class="snapshot-caption">На складе 2 товара. Другая транзакция добавляет ещё один. Выбери момент, когда начнётся новый SELECT.</p>
-  <div class="snapshot-controls" role="group" aria-label="Момент чтения">
-    <button type="button" aria-pressed="true" data-action="snapshot#select" data-snapshot-target="button" data-count="2">До COMMIT</button>
-    <button type="button" aria-pressed="false" data-action="snapshot#select" data-snapshot-target="button" data-count="3">После COMMIT</button>
+  <h2 id="snapshot-title">When does SELECT see new stock?</h2>
+  <p class="snapshot-caption">A PostgreSQL inventory row shows two units. Another transaction adds one. Under READ COMMITTED, choose when the next SELECT starts and predict its result.</p>
+  <div class="snapshot-controls" role="group" aria-label="Read timing">
+    <button type="button" aria-pressed="true" data-action="snapshot#select" data-snapshot-target="button" data-count="2">Before COMMIT</button>
+    <button type="button" aria-pressed="false" data-action="snapshot#select" data-snapshot-target="button" data-count="3">After COMMIT</button>
   </div>
   <div class="snapshot-output" aria-live="polite">
-    <p class="snapshot-unit">Результат SELECT</p>
-    <p class="snapshot-value"><span class="snapshot-count" data-snapshot-target="count">2</span> шт.</p>
-    <p class="snapshot-explanation" data-snapshot-target="explanation">Пополнение ещё не зафиксировано. Снимок видит прежний остаток.</p>
+    <p class="snapshot-unit">SELECT result</p>
+    <p class="snapshot-value"><span class="snapshot-count" data-snapshot-target="count">2</span> units</p>
+    <p class="snapshot-explanation" data-snapshot-target="explanation">The update is uncommitted. The snapshot still shows the old quantity.</p>
   </div>
 </section>

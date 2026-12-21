@@ -25,6 +25,6 @@ export default class extends Controller {
       if (checked === total) completed++
     }
 
-    this.summaryTarget.textContent = `Пройдено уроков: ${completed} из ${this.lessonTargets.length}`
+    this.summaryTarget.textContent = `Lessons completed: ${completed} of ${this.lessonTargets.length}`
   }
 }

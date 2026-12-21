@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q17-1
-    skill: Сложность
-    prompt: "Нужно сопоставить события с записями по ID. Что верно?"
-    options:
-      - text: "Hash помогает избежать повторного линейного поиска по массиву."
-        correct: true
-        explanation: "При обычной оценке хеширования поиск по ключу занимает ожидаемое O(1)."
-      - text: "Big O требует назвать размер входа и измеряемую стоимость."
-        correct: true
-        explanation: "Время и память анализируются отдельно."
-      - text: "Асимптотика O(n) гарантирует одну и ту же задержку для любого n."
-        correct: false
-        explanation: "Она описывает рост стоимости, а не фиксированное время."
-  - id: q17-2
-    skill: Сложность
-    prompt: "Внешний цикл проходит n событий, а внутри каждый раз сканирует m платежей. Что верно?"
-    options:
-      - text: "Время полного обхода составляет O(n × m)."
-        correct: true
-        explanation: "При каждом из n внешних шагов обрабатываются m элементов."
-      - text: "Hash по платежам обычно сокращает ожидаемое время до O(n + m) ценой O(m) дополнительной памяти."
-        correct: true
-        explanation: "Сначала строим индекс из m записей, затем делаем n ожидаемо быстрых поисков."
-      - text: "Два вложенных цикла всегда означают O(n²), даже когда размеры входов независимы."
-        correct: false
-        explanation: "Для независимых размеров ответ должен содержать и n, и m."
-  - id: q17-3
-    skill: Сложность
-    prompt: "Какие оценки поиска и сортировки верны?"
-    options:
-      - text: "Бинарный поиск применим к произвольному неотсортированному массиву."
-        correct: false
-        explanation: "Решение отбросить половину диапазона зависит от исходного порядка."
-      - text: "Quicksort может выродиться до O(n²) при несбалансированном разбиении."
-        correct: true
-        explanation: "Каждое рекурсивное разбиение может убрать всего один элемент."
-      - text: "Стандартный merge sort для массива требует O(n) дополнительной памяти."
-        correct: true
-        explanation: "Слияние обычно использует буфер, пропорциональный размеру массива."
+- id: q17-1
+  skill: Complexity
+  prompt: Match incoming events to records by ID. What matters when analyzing the implementation?
+  options:
+  - text: A hash index can avoid repeated linear scans.
+    correct: true
+    explanation: Typical hash lookup is expected O(1).
+  - text: Specify input size and the resource being measured.
+    correct: true
+    explanation: Time and space have separate bounds.
+  - text: O(n) guarantees identical latency for all n.
+    correct: false
+    explanation: Asymptotic bounds describe growth.
+- id: q17-2
+  skill: Complexity
+  prompt: A loop processes n events and scans all m payments per event. Which estimates hold?
+  options:
+  - text: The full traversal takes O(n × m) time.
+    correct: true
+    explanation: Each event visits m payments.
+  - text: Indexing payments by ID typically gives expected O(n + m) time with O(m) extra space.
+    correct: true
+    explanation: Build the index once and perform n lookups.
+  - text: Nested loops always mean O(n²), even for independent input sizes.
+    correct: false
+    explanation: Both independent dimensions matter.
+- id: q17-3
+  skill: Complexity
+  prompt: A service searches and sorts in-memory arrays. Which assumptions are valid?
+  options:
+  - text: Binary search works on arbitrary unsorted arrays.
+    correct: false
+    explanation: Discarding half requires an ordering invariant.
+  - text: Quicksort can degrade to O(n²) with unbalanced partitions.
+    correct: true
+    explanation: Each partition might remove only one element.
+  - text: Standard array merge sort uses O(n) auxiliary memory.
+    correct: true
+    explanation: The merge buffer scales with input size.

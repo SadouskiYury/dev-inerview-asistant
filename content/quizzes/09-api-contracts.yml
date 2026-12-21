@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q09-1
-    skill: Пагинация
-    prompt: "Два заказа имеют одинаковый created_at. Как избежать пропуска при keyset pagination?"
-    options:
-      - text: "Строить курсор от последней реально выданной строки."
-        correct: true
-        explanation: "Следующая страница начинается строго после неё."
-      - text: "Запомнить только created_at и исключить всю эту дату на следующей странице."
-        correct: false
-        explanation: "Можно пропустить строки с той же датой."
-      - text: "Добавить уникальный id в ORDER BY и в курсор."
-        correct: true
-        explanation: "Пара задаёт однозначную границу."
-  - id: q09-2
-    skill: Контракты
-    prompt: "Что помогает развивать публичный API без сбоев у существующих клиентов?"
-    options:
-      - text: "Добавлять опциональные поля, проверив ожидания клиентов."
-        correct: true
-        explanation: "Совместимость зависит от контракта, в том числе терпимости к неизвестным полям."
-      - text: "Молча менять семантику поля при сохранении его имени."
-        correct: false
-        explanation: "Клиенты могут зависеть от прежнего смысла."
-      - text: "Для breaking change поддержать переход между версиями."
-        correct: true
-        explanation: "Старым клиентам нужно время на миграцию."
-  - id: q09-3
-    skill: Пагинация
-    prompt: "Почему при keyset pagination по created_at нужен дополнительный уникальный id?"
-    options:
-      - text: "Он делает изменение sort key безопасным при любых конкурентных обновлениях."
-        correct: false
-        explanation: "Меняющийся порядок всё ещё может привести к пропускам или дублям."
-      - text: "Он разбивает ничьи при одинаковом created_at."
-        correct: true
-        explanation: "Курсор из пары значений задаёт конкретную позицию в стабильной сортировке."
-      - text: "Он нужен только для OFFSET."
-        correct: false
-        explanation: "Уникальный tie-breaker важен и для cursor."
+- id: q09-1
+  skill: Pagination
+  prompt: Two orders share created_at across a page boundary. How can keyset pagination avoid skipping orders?
+  options:
+  - text: Build the cursor from the last row actually returned.
+    correct: true
+    explanation: Continue strictly after that row.
+  - text: Store only created_at and skip all equal timestamps.
+    correct: false
+    explanation: This can discard unseen orders.
+  - text: Include unique id in both ordering and cursor.
+    correct: true
+    explanation: The pair defines an unambiguous position.
+- id: q09-2
+  skill: Contracts
+  prompt: How can a public API evolve while existing clients remain active?
+  options:
+  - text: Add optional fields after checking client behavior.
+    correct: true
+    explanation: Some clients reject unknown fields.
+  - text: Silently change the meaning of an existing field.
+    correct: false
+    explanation: Clients can depend on its previous semantics.
+  - text: Allow a migration period for breaking changes.
+    correct: true
+    explanation: Consumers need time to adopt the new version.
+- id: q09-3
+  skill: Pagination
+  prompt: Why add a unique ID to keyset pagination ordered by created_at?
+  options:
+  - text: It guarantees correctness under all concurrent sort-key changes.
+    correct: false
+    explanation: Moving rows can still be skipped or repeated.
+  - text: It breaks timestamp ties.
+    correct: true
+    explanation: The pair identifies a precise position in a stable order.
+  - text: Only OFFSET pagination needs it.
+    correct: false
+    explanation: Cursors also require deterministic ordering.

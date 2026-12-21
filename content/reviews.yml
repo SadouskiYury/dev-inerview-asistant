@@ -1,40 +1,151 @@
-- title: Лента без автора
-  task: После оптимизации ленты исчезли записи удалённых авторов. Они должны остаться с подписью «Автор удалён». Как проверить замер одного запроса?
+- title: Missing posts in the home feed
+  task: |-
+    You own GET /feed in a Rails news app. A page contains the 20 most recent published posts, ordered by descending ID. When a writer closes their account, the database sets author_id to NULL. Their posts must keep their position and display “Deleted author”.
+
+    Yesterday the team changed the feed query to reduce the 21 SQL statements seen when loading 20 posts from different writers. The PR reports one query for Feed.page.load. Support can still open post 104 directly, but it vanished from the feed after its writer closed their account. The serializer reads post.author&.name || "Deleted author".
+
+    What would you compare in the response and the SQL trace? Write an AI prompt for a minimal fix that preserves ordering and page size. Review the diff and propose a request spec that catches both missing posts and query growth.
   patch: |
-    - Post.all
-    + Post.joins(:author)
-  key: INNER JOIN отсеивает записи без автора. Проверить preload(:author), обработку nil и количество запросов при рендеринге 1 и 20 записей. Сравнить с left_joins, который сам не загружает ассоциацию.
-- title: Доступ к чужой заметке
-  task: Участник одной команды может открыть заметку другой. Достаточен ли патч?
+    # app/queries/feed.rb
+    def self.page
+    - Post.published.order(id: :desc).limit(20)
+    + Post.joins(:author).published.order(id: :desc).limit(20)
+    end
+  key: |-
+    Request changes. The INNER JOIN excludes posts with NULL author_id before LIMIT runs. An older post can fill the gap, so checking the count alone misses the regression. A join also leaves the association unloaded. Measuring only .load excludes the serializer's queries.
+
+    Ask for Post.published.order(id: :desc).limit(20).preload(:author). Keep the existing fallback. Seed 21 published posts with distinct writers, delete the writer of the newest post and compare the exact 20 IDs and the displayed name. Count post and author queries across the complete request with caching disabled. One and twenty distinct live authors should both need just one posts query and one authors query.
+
+- title: A shared link opens another team's note
+  task: |-
+    A Rails app lets users belong to several teams. GET /teams/:team_id/notes/:id should return a published note only if the caller belongs to the team in the URL and the note belongs to that same team. Drafts have a separate editor. A missing note, wrong team or missing membership must all return 404.
+
+    A user belongs to Blue only. Opening /teams/blue/notes/81 returns a published note from Green. The controller already authenticates the user and loads @team through current_user.teams.find_by!(slug: params[:team_id]). The published scope filters only on published_at.
+
+    Identify the missing boundary. Ask an AI assistant for a controller-only change with request specs. Would you merge the proposed fix? Include a case where the caller belongs to both teams.
   patch: |
-    - Note.find(params[:id])
-    + Note.published.find(params[:id])
-  key: Видимость публикации не проверяет членство. Ограничить выборку заметками доступной команды и проверить запрос чужого пользователя.
-- title: Повторная доставка
-  task: Повтор webhook иногда создаёт второй заказ. Два воркера работают параллельно.
+    # app/controllers/notes_controller.rb
+    def show
+    - note = Note.find(params[:id])
+    + note = Note.published.find(params[:id])
+      render json: NoteSerializer.new(note)
+    end
+  key: |-
+    Request changes. The patch excludes drafts but still searches every team's published notes. Fetch through @team.notes.published.find(params[:id]) and preserve the existing 404 mapping.
+
+    Test a published Blue note under Blue (200), a Blue draft (404), a Green note under Blue (404), and a Green URL without membership (404). Grant the user Green membership and repeat the mismatched URL. It must still return 404. This catches solutions that search all teams the caller belongs to.
+
+- title: Duplicate orders after a webhook retry
+  task: |-
+    A partner sends one order.created event per purchase. Delivery is at least once. Retries reuse the event ID, which is unique only within a partner account. Our Rails receiver queues every delivery and acknowledges it. Two workers may process the same event at the same time against PostgreSQL at READ COMMITTED.
+
+    After increasing worker concurrency from 1 to 8, support found orders 710 and 711 for account 42 and event E9. Their insert timestamps differ by 4 ms. Both partner_account_id and event_id are required, but the table has only a primary key and a non-unique lookup index. Creating an order has no external side effects.
+
+    Describe one timeline that explains the incident. Prompt an AI assistant for a safe rollout on a table that already contains duplicates. Review the patch and design a deterministic concurrency test.
   patch: |
-    + return if Order.exists?(event_id: id)
-      Order.create!(event_id: id)
-  key: Оба воркера могут пройти проверку. Нужен уникальный индекс на идентификатор события с учётом источника и обработка повтора. Проверить одновременную доставку.
-- title: Счётчик просмотров
-  task: При одновременных запросах теряются просмотры. Проверь границы блокировки.
+    # app/jobs/import_order_job.rb
+    def perform(account_id, event_id, amount_cents)
+    + return if Order.exists?(partner_account_id: account_id, event_id: event_id)
+      Order.create!(partner_account_id: account_id,
+                    event_id: event_id, amount_cents: amount_cents)
+    end
+  key: |-
+    Request changes. Both reads can return false before either insert commits. A transaction around the two statements alone leaves that sequence possible.
+
+    Reconcile existing duplicates and dependent records, coordinate writers during cleanup, and enforce a unique database index on (partner_account_id, event_id). Use a conflict-aware insert targeting that index. Treat an identical retry as success. Flag conflicting amounts for investigation and let unrelated failures surface.
+
+    Use two database connections and a barrier so both workers reach the insert together. Assert one row and two successful deliveries. Repeat with E9 in two accounts and expect two rows. A sequential replay alone cannot demonstrate the race.
+
+- title: Lost increments in the reading counter
+  task: |-
+    A reading service records one view for each accepted POST /books/:id/views. The books.views column is a non-null PostgreSQL integer with a default of zero. Each request loads its own Book instance. There are no callbacks or validations on this counter.
+
+    A load test sends 100 distinct requests to one book with views = 400. All 100 return 204. The primary database ends at 473. A reviewer proposes locking the row to guarantee that every successful request adds one. The endpoint must remain synchronous, and the change must work across Rails processes.
+
+    Walk through two overlapping requests starting at 400. Write a prompt asking for a minimal fix and a way to measure lock contention. Does the proposed critical section protect the entire operation?
   patch: |
+    # app/controllers/book_views_controller.rb
+    def create
+      book = Book.find(params[:book_id])
+    - book.update!(views: book.views + 1)
     + next_count = book.views + 1
     + book.with_lock { book.update!(views: next_count) }
-  key: Значение вычислено до блокировки. Перенести вычисление внутрь или использовать атомарный инкремент. Проверить итог двух конкурентных запросов.
-- title: Курсор списка
-  task: В сортировке по убыванию времени у двух сообщений совпадает дата. После смены страницы одно пропадает.
+      head :no_content
+    end
+  key: |-
+    Request changes. Both requests can compute 401 before either lock is acquired. The second lock reloads the record, but the local variable still holds 401. The final count can remain 401.
+
+    Prefer a single atomic UPDATE that increments the stored value, for example Book.increment_counter(:views, book.id). Computing the new value inside with_lock also works. Compare throughput, p95 latency and lock wait time under the same hot-book workload.
+
+    Synchronize two independent connections after both reads, release both and assert 402 on a fresh read. Repeat the 100-request test and expect 500. Check whether a future requirement for callbacks changes the choice.
+
+- title: Messages disappear between pages
+  task: |-
+    A chat API lists messages newest first. Clients follow the next cursor until the result is empty. The cursor is an opaque string that currently encodes only the last row's UTC created_at. A bulk import gives messages 105, 104 and 103 exactly the same timestamp. Message 102 is one second older. IDs are unique integers, and both sort columns are immutable.
+
+    With a page size of two, the first response contains 105 and 104. The second returns 102, skipping 103. The PM wants each message present at the start of this static traversal to appear exactly once. Clients may still hold cursors from yesterday.
+
+    Trace the next two requests with the proposed patch. Ask an AI assistant to define a stable cursor contract, a migration policy and an index for a large channel. What would you test before releasing it?
   patch: |
-    + messages.where("created_at <= ?", cursor).order(created_at: :desc)
-  key: Граница повторяет данные. Использовать строгую границу по паре created_at и id и такой же порядок. Проверить три одинаковые даты при размере страницы два.
-- title: Сложный фильтр
-  task: Нужно вернуть уникальные целые идентификаторы в исходном порядке. Проверь стоимость решения для большой коллекции.
+    # app/queries/channel_messages.rb
+    def page(channel, cursor, limit)
+      rows = channel.messages.order(created_at: :desc)
+    - rows = rows.where("created_at < ?", cursor) if cursor
+    + rows = rows.where("created_at <= ?", cursor) if cursor
+      rows.limit(limit)
+    end
+  key: |-
+    Request changes. The inclusive boundary can return the same two messages forever. Rows tied on timestamp have no guaranteed order, so a different pair is also possible.
+
+    Order by created_at DESC, id DESC and encode both values at full precision. Use a strict PostgreSQL tuple comparison (created_at, id) < (?, ?) within the channel. Consider an index on (channel_id, created_at DESC, id DESC). Version the cursor and make old clients restart explicitly if the old boundary cannot be recovered.
+
+    Assert pages [105, 104], [103, 102], then []. Repeat with page size one and more ties than fit on a page. Discuss how inserts or deletes would change the guarantee if the product later required a snapshot.
+
+- title: A nightly import misses its time budget
+  task: |-
+    A Ruby worker prepares a list of customer IDs for an export. The source supplies an array of up to 200,000 integers. Downstream billing requires each ID once, in first-seen order. The same array is reused for auditing, so the method must leave it untouched.
+
+    The current implementation sorts the output. For [9, 3, 9, 7] it returns [3, 7, 9], but billing expects [9, 3, 7]. The proposed replacement passes the small fixtures. A staging run on mostly distinct IDs now exceeds the 10-second job budget, while a run with just ten unique IDs finishes quickly.
+
+    Explain the difference using the number of input rows and distinct values. Prompt an AI assistant for an idiomatic Ruby implementation and a benchmark. Which evidence would you require before approving the patch?
   patch: |
-    + ids.each_with_object([]) { |id, list| list << id unless list.include?(id) }
-  key: Ответ корректен, но поиск в массиве даёт квадратичное время. Сравнить с ids.uniq на пустом входе, повторах и большом массиве.
-- title: Пустая выборка
-  task: Для массива чисел метод должен вернуть сумму, включая ноль для пустого массива. Есть ли причина блокировать изменение?
+    # app/services/export_ids.rb
+    def call(ids)
+    - ids.uniq.sort
+    + ids.each_with_object([]) do |id, selected|
+    +   selected << id unless selected.include?(id)
+    + end
+    end
+  key: |-
+    Request changes on performance grounds. The output is correct, but each membership check scans up to k selected IDs. For n distinct IDs the worker makes roughly n(n−1)/2 comparisons. A tiny repeated set hides that cost.
+
+    Removing .sort leaves ids.uniq, which keeps first occurrences in order without mutating the input. Expect roughly linear time with hash-based lookup and extra space proportional to the number of unique IDs. Measure runtime and allocations with the same Ruby version and representative distinctness ratios. Exclude fixture generation from timing.
+
+    Check empty input, repeated IDs, all distinct IDs, negative integers, exact output order and an unchanged frozen input. Keep timing thresholds out of ordinary unit tests.
+
+- title: Empty settlement batches return null
+  task: |-
+    The settlements API returns total_cents as a JSON integer for every batch. Refunds are negative integers. The query already filters to one currency and returns an Array of non-null Integer values. An empty batch is valid. A mobile client rejects the current response because total_cents is null when no transactions matched.
+
+    For [250, -90, 250] the API must return 410. For [] it must return 0. The release is limited to the calculation and its tests. The team cannot change the response schema or move the aggregation into the database this week.
+
+    Write a prompt that gives an AI assistant the smallest sufficient contract and examples. Review its diff. Would you approve it as written? Distinguish a release blocker from a possible future improvement.
   patch: |
+    # app/services/settlement_total.rb
+    def call(values)
     - values.reduce(:+)
     + values.sum
-  key: Одобрить. Для массива целых чисел решение соответствует контракту. Проверить пустой массив, отрицательные значения и повторы.
+    end
+
+    # spec/services/settlement_total_spec.rb
+    + it "returns zero when there are no transactions" do
+    +   expect(subject.call([])).to eq(0)
+    + end
+    +
+    + it "counts duplicate amounts and signed refunds" do
+    +   expect(subject.call([250, -90, 250])).to eq(410)
+    + end
+  key: |-
+    Approve. With no initial accumulator, reduce(:+) returns nil on an empty array. Array#sum starts at zero and preserves the required arithmetic for integers. The tests cover the reported failure, signed amounts and duplicate values.
+
+    A request spec asserting the JSON number 0 would be useful if the serializer has separate conditional logic. Ask about it without blocking this change on hypothetical mixed currencies, floats or nil values. Database aggregation is a separate performance decision.

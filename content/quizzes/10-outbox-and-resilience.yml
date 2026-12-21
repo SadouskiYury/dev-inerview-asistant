@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q10-1
-    skill: Доставка
-    prompt: "Relay получил подтверждение брокера и упал до отметки о публикации. Что верно?"
-    options:
-      - text: "Outbox гарантирует единственный запуск consumer."
-        correct: false
-        explanation: "Механизм восстанавливает публикацию и допускает дубли."
-      - text: "Событие может быть отправлено повторно."
-        correct: true
-        explanation: "Relay не успел сохранить факт публикации."
-      - text: "Consumer может записать event_id и резерв одной транзакцией."
-        correct: true
-        explanation: "Повтор с тем же ID не создаст новый локальный эффект."
-  - id: q10-2
-    skill: Доставка
-    prompt: "Relay опубликовал outbox event и упал до отметки о доставке. Что делать?"
-    options:
-      - text: "Повторить публикацию незавершённой записи."
-        correct: true
-        explanation: "Outbox сохраняет событие для повторной попытки."
-      - text: "Сделать consumer идемпотентным по стабильному event ID."
-        correct: true
-        explanation: "После неизвестного результата публикации возможен дубль."
-      - text: "Полагаться на commit бизнес-записи для защиты от повторной доставки."
-        correct: false
-        explanation: "Бизнес-commit и publish происходят в разных системах."
-  - id: q10-3
-    skill: Устойчивость
-    prompt: "Медленный внешний API исчерпывает connection pool. Что помогает сохранить ресурсы?"
-    options:
-      - text: "Снять таймауты и повторять как можно чаще."
-        correct: false
-        explanation: "Так возрастут удержание ресурсов и нагрузка на зависимость."
-      - text: "Ограничить дедлайн и число retry, добавить backoff с jitter."
-        correct: true
-        explanation: "Ограниченный бюджет и разброс пауз сдерживают волну повторов."
-      - text: "Применить circuit breaker, если зависимость стабильно отвечает ошибками."
-        correct: true
-        explanation: "Breaker временно пропускает меньше бесполезных вызовов."
+- id: q10-1
+  skill: Delivery
+  prompt: An outbox relay receives a broker acknowledgment and crashes before marking publication. What follows?
+  options:
+  - text: The outbox guarantees one consumer invocation.
+    correct: false
+    explanation: Publication recovery allows duplicates.
+  - text: The event may be published again.
+    correct: true
+    explanation: The relay lost its publication record.
+  - text: The consumer can atomically store a unique event_id and the reservation.
+    correct: true
+    explanation: Repeated IDs cannot create another local effect.
+- id: q10-2
+  skill: Delivery
+  prompt: A relay publishes an outbox event and crashes before marking it delivered. How should recovery work?
+  options:
+  - text: Republish the pending entry.
+    correct: true
+    explanation: The outbox retains it for retry.
+  - text: Deduplicate on a stable event ID at the consumer.
+    correct: true
+    explanation: An uncertain publication may have succeeded.
+  - text: Trust the business transaction commit to prevent duplicate delivery.
+    correct: false
+    explanation: The database and broker commit independently.
+- id: q10-3
+  skill: Resilience
+  prompt: A slow external API exhausts the connection pool. Which measures conserve capacity?
+  options:
+  - text: Remove timeouts and retry immediately.
+    correct: false
+    explanation: Calls hold resources longer and amplify load.
+  - text: Bound deadlines and retries with jittered backoff.
+    correct: true
+    explanation: Limits and staggered retries dampen spikes.
+  - text: Open a circuit breaker during sustained errors.
+    correct: true
+    explanation: It temporarily suppresses futile requests.

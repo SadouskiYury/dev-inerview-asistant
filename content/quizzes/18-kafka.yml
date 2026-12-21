@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q18-1
-    skill: Партиции
-    prompt: "У order.events шесть партиций. Склад и аналитика работают независимо. Что верно?"
-    options:
-      - text: "При стабильной раскладке order_id помогает направить события заказа в одну партицию."
-        correct: true
-        explanation: "Порядок Kafka ограничен партицией."
-      - text: "Восемь consumers группы получат восемь партиций одного шестипартиционного топика."
-        correct: false
-        explanation: "Одновременно назначить можно только шесть партиций."
-      - text: "Разные group IDs дают независимые offsets."
-        correct: true
-        explanation: "Каждая группа ведёт собственную позицию."
-  - id: q18-2
-    skill: Доставка
-    prompt: "Склад записал резерв в PostgreSQL и упал до commit offset. Что верно?"
-    options:
-      - text: "Kafka producer acks=all включает PostgreSQL в одну транзакцию."
-        correct: false
-        explanation: "Подтверждение брокера и commit БД имеют разные границы."
-      - text: "При at-least-once запись может прийти повторно."
-        correct: true
-        explanation: "После рестарта группа начинает с сохранённой позиции."
-      - text: "Уникальный event_id вместе с локальным резервом защищает эффект от повтора."
-        correct: true
-        explanation: "ID и эффект должны фиксироваться атомарно."
-  - id: q18-3
-    skill: Партиции
-    prompt: "В топике шесть partitions. В одной обычной consumer group восемь consumers. Что верно?"
-    options:
-      - text: "Все восемь одновременно обрабатывают каждую partition."
-        correct: false
-        explanation: "Одна partition назначается одному члену группы одновременно."
-      - text: "В устойчивом состоянии как минимум два consumer могут остаться без partition."
-        correct: true
-        explanation: "Параллелизм между consumers группы ограничен числом partitions."
-      - text: "Смена состава группы может вызвать перераспределение partitions."
-        correct: true
-        explanation: "После rebalance обработка продолжается с учётом зафиксированных offsets."
+- id: q18-1
+  skill: Partitions
+  prompt: The Kafka topic order.events has six partitions. Inventory and analytics consume independently. Which claims hold?
+  options:
+  - text: With stable partitioning, keying by order_id keeps an order's events together.
+    correct: true
+    explanation: Ordering is local to a partition.
+  - text: Eight consumers in one group receive eight partitions from this topic.
+    correct: false
+    explanation: Only six partitions exist.
+  - text: Distinct group IDs maintain independent offsets.
+    correct: true
+    explanation: Each group tracks its own position.
+- id: q18-2
+  skill: Delivery
+  prompt: Inventory commits a PostgreSQL reservation and crashes before committing its Kafka offset. What follows?
+  options:
+  - text: Producer acks=all includes PostgreSQL in the same transaction.
+    correct: false
+    explanation: Broker acknowledgments and database commits are separate.
+  - text: At-least-once delivery permits replay.
+    correct: true
+    explanation: The group resumes from the committed offset.
+  - text: A unique event_id committed with the reservation protects against duplicate effects.
+    correct: true
+    explanation: Both records must commit atomically.
+- id: q18-3
+  skill: Partitions
+  prompt: Eight consumers in one standard Kafka group subscribe only to a six-partition topic. What should you expect?
+  options:
+  - text: All eight simultaneously process each partition.
+    correct: false
+    explanation: A partition has one assigned group member at a time.
+  - text: At least two consumers can remain idle in steady state.
+    correct: true
+    explanation: Partitions limit parallelism within the group.
+  - text: Membership changes may redistribute partitions.
+    correct: true
+    explanation: After rebalancing, consumers resume using committed offsets.

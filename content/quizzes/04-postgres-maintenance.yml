@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q04-1
-    skill: Миграции
-    prompt: "Добавляем обязательное поле в таблицу во время rolling deploy. Что подходит?"
-    options:
-      - text: "Сразу включить NOT NULL, хотя старый процесс всё ещё вставляет NULL."
-        correct: false
-        explanation: "Старый процесс начнёт получать ошибки записи."
-      - text: "Сначала добавить совместимую колонку и добиться её заполнения всеми writers."
-        correct: true
-        explanation: "Старые и новые процессы временно работают вместе."
-      - text: "Перед итоговым ограничением заполнить пропуски и проверить результат."
-        correct: true
-        explanation: "Существующие строки должны удовлетворять новому правилу."
-  - id: q04-2
-    skill: Статистика
-    prompt: "Planner сильно ошибается в оценке количества строк после массового импорта. С чего начать?"
-    options:
-      - text: "Проверить свежесть статистики и рассмотреть ANALYZE."
-        correct: true
-        explanation: "Planner использует собранную статистику для оценки селективности."
-      - text: "Переиндексировать всю базу, чтобы обновить статистику распределения значений."
-        correct: false
-        explanation: "Для статистики нужно анализировать таблицы."
-      - text: "Отключить autovacuum навсегда."
-        correct: false
-        explanation: "Это помешает регулярному обслуживанию таблиц."
-  - id: q04-3
-    skill: Миграции
-    prompt: "Во время deploy старый и новый Rails работают одновременно. Как безопаснее переименовать используемую колонку?"
-    options:
-      - text: "Сразу переименовать колонку и надеяться на короткое окно."
-        correct: false
-        explanation: "Старые процессы ещё могут обращаться к старой колонке."
-      - text: "Добавить новую колонку и организовать совместимый переход с backfill."
-        correct: true
-        explanation: "Старый и новый код сохраняют совместимость в промежуточный период."
-      - text: "Удалить старую колонку после отключения всех её читателей и писателей."
-        correct: true
-        explanation: "Contract выполняют после перехода приложений."
+- id: q04-1
+  skill: Migrations
+  prompt: A rolling deployment adds a mandatory field while older versions still write rows. Which steps are safe?
+  options:
+  - text: Enforce NOT NULL while old writers send nulls.
+    correct: false
+    explanation: Their writes will fail.
+  - text: Add a compatible column and update every writer to populate it.
+    correct: true
+    explanation: Both versions must coexist.
+  - text: Backfill and verify existing rows before enforcing the constraint.
+    correct: true
+    explanation: All rows must conform.
+- id: q04-2
+  skill: Statistics
+  prompt: After a bulk import, PostgreSQL badly underestimates matching rows. What should you investigate first?
+  options:
+  - text: Check statistics freshness and consider ANALYZE.
+    correct: true
+    explanation: The planner estimates selectivity from statistics.
+  - text: Reindex everything to refresh value distributions.
+    correct: false
+    explanation: ANALYZE collects table statistics.
+  - text: Disable autovacuum permanently.
+    correct: false
+    explanation: This disrupts routine maintenance.
+- id: q04-3
+  skill: Migrations
+  prompt: Old and new Rails workers overlap during deployment. How should you rename a column both versions use?
+  options:
+  - text: Rename it immediately during a short deployment window.
+    correct: false
+    explanation: Old workers still reference the original name.
+  - text: Add a new column, synchronize writes and backfill.
+    correct: true
+    explanation: Both versions can operate during the transition.
+  - text: Drop the old column after all readers and writers migrate.
+    correct: true
+    explanation: Remove obsolete schema only after cutover.

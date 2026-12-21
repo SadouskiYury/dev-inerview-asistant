@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q06-1
-    skill: CAP
-    prompt: "Связь между регионами потеряна. Запад подтвердил продажу, а Восток ещё видит единицу. Что верно?"
-    options:
-      - text: "Отказ Востока в чтении уменьшает доступность этой операции."
-        correct: true
-        explanation: "Исправный, но изолированный узел не смог её завершить."
-      - text: "Асинхронная витрина исключает ACID-транзакции в основной БД."
-        correct: false
-        explanation: "Эти гарантии относятся к разным операциям."
-      - text: "Ответ Востока со старым остатком нарушает linearizability."
-        correct: true
-        explanation: "Чтение произошло после подтверждённой продажи."
-  - id: q06-2
-    skill: CAP
-    prompt: "Два региона потеряли связь. Оба продолжают принимать запись одного объекта. Что верно?"
-    options:
-      - text: "Они могут разойтись в состоянии."
-        correct: true
-        explanation: "Без координации нужно смириться с расхождением и определить разрешение конфликтов."
-      - text: "ACID в каждой локальной БД гарантирует единый глобальный порядок."
-        correct: false
-        explanation: "Локальные транзакции не координируют независимые регионы."
-      - text: "CAP описывает нормальные операции только при здоровой сети."
-        correct: false
-        explanation: "Компромисс CAP проявляется при partition."
-  - id: q06-3
-    skill: Согласованность
-    prompt: "Какие свойства могут сосуществовать в одной системе?"
-    options:
-      - text: "ACID и BASE определяются исключительно типом SQL или NoSQL."
-        correct: false
-        explanation: "Нужно уточнять операцию и границу гарантии."
-      - text: "ACID для списания в локальном ledger и eventual consistency в read model."
-        correct: true
-        explanation: "Локальная транзакция защищает баланс, а проекция обновляется асинхронно."
-      - text: "Отображение допустимого lag в интерфейсе аналитики."
-        correct: true
-        explanation: "Требования к свежести могут отличаться для разных операций."
+- id: q06-1
+  skill: CAP
+  prompt: A network partition isolates two regions. West confirms the sale of the last unit. East still sees one. What happens when East receives a subsequent read?
+  options:
+  - text: Refusing the read sacrifices availability.
+    correct: true
+    explanation: A healthy isolated node cannot serve the request.
+  - text: An asynchronous projection rules out ACID at the primary.
+    correct: false
+    explanation: The guarantees apply to different operations.
+  - text: Returning one unit violates linearizability.
+    correct: true
+    explanation: The sale completed before the read began.
+- id: q06-2
+  skill: CAP
+  prompt: Two disconnected regions continue accepting writes to the same object. Which statement holds?
+  options:
+  - text: Their states may diverge.
+    correct: true
+    explanation: Concurrent updates need conflict resolution.
+  - text: Local ACID transactions guarantee a global order.
+    correct: false
+    explanation: Local transactions cannot coordinate isolated regions.
+  - text: CAP only concerns healthy networks.
+    correct: false
+    explanation: The trade-off arises during partitions.
+- id: q06-3
+  skill: Consistency
+  prompt: A financial service maintains a ledger and an analytics dashboard. Which design choices can coexist?
+  options:
+  - text: Classify ACID and BASE solely by SQL versus NoSQL.
+    correct: false
+    explanation: Guarantees depend on operations and boundaries.
+  - text: Use ACID for local debits and eventual consistency for projections.
+    correct: true
+    explanation: Atomic balance updates can feed asynchronous views.
+  - text: Display acceptable reporting lag in the dashboard.
+    correct: true
+    explanation: Freshness requirements depend on the use case.

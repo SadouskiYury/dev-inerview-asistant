@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q13-1
-    skill: Платежи
-    prompt: "Покупка на 100 BYN даёт 90 продавцу и 10 комиссии. Как вести проводки и возврат?"
-    options:
-      - text: "Для исправления удалить исходные строки ledger."
-        correct: false
-        explanation: "Так пропадёт история проведённого движения."
-      - text: "Провести −100, +90 и +10 в одной валюте."
-        correct: true
-        explanation: "Набор проводок сбалансирован."
-      - text: "Оформить возврат новой связанной операцией."
-        correct: true
-        explanation: "История исходной и компенсирующей операций остаётся для сверки."
-  - id: q13-2
-    skill: Платежи
-    prompt: "Webhook одного платежа доставлен дважды. Как защитить ledger от повторного зачисления?"
-    options:
-      - text: "Проверить exists? до начала транзакции и затем всегда вставлять."
-        correct: false
-        explanation: "Два worker могут одновременно увидеть отсутствие записи."
-      - text: "Ввести уникальный ключ бизнес-операции на уровне БД."
-        correct: true
-        explanation: "Ограничение разрешит только один эффект для операции."
-      - text: "Фиксировать локальные проводки одной транзакцией."
-        correct: true
-        explanation: "Все стороны записи должны фиксироваться или откатываться вместе."
-  - id: q13-3
-    skill: Платежи
-    prompt: "Провайдер подтвердил выплату, но в локальном отчёте записи пока нет. Что уместно?"
-    options:
-      - text: "Сверить операции по стабильным идентификаторам и суммам."
-        correct: true
-        explanation: "Reconciliation позволяет выявить отсутствующую запись и отличить её от задержки."
-      - text: "Во всех случаях повторить денежный вызов с новым ключом."
-        correct: false
-        explanation: "Это может создать вторую выплату."
-      - text: "Исправить расхождение только правкой итогового баланса."
-        correct: false
-        explanation: "История проводок и источник расхождения потеряются."
+- id: q13-1
+  skill: Payments
+  prompt: A BYN 100 purchase pays the seller 90 and charges a fee of 10. How should the ledger handle settlement and refunds?
+  options:
+  - text: Delete the original entries when correcting a payment.
+    correct: false
+    explanation: Deletion destroys audit history.
+  - text: Record −100, +90 and +10 in BYN.
+    correct: true
+    explanation: The entries balance.
+  - text: Create a linked refund transaction.
+    correct: true
+    explanation: Both movements remain available for reconciliation.
+- id: q13-2
+  skill: Payments
+  prompt: The same payment webhook arrives twice. Which controls protect the ledger?
+  options:
+  - text: Check exists? before starting the transaction, then insert unconditionally.
+    correct: false
+    explanation: Both workers can observe absence.
+  - text: Enforce a unique business operation key in the database.
+    correct: true
+    explanation: A duplicate cannot commit a second effect.
+  - text: Commit all local postings in one transaction.
+    correct: true
+    explanation: Both sides must succeed or fail together.
+- id: q13-3
+  skill: Payments
+  prompt: A provider confirms a payout absent from the local report. What is the next step?
+  options:
+  - text: Reconcile stable operation IDs and amounts.
+    correct: true
+    explanation: Distinguish a missing posting from reporting lag.
+  - text: Always retry the payout with a new key.
+    correct: false
+    explanation: This risks a second payout.
+  - text: Edit only the ending balance.
+    correct: false
+    explanation: That conceals the source of the discrepancy.

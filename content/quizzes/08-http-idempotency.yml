@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q08-1
-    skill: Идемпотентность
-    prompt: "Клиент отправил POST платежа и потерял ответ. Что делать при повторе?"
-    options:
-      - text: "Использовать исходный Idempotency-Key и те же параметры."
-        correct: true
-        explanation: "Сервер сопоставит запрос с прежним намерением."
-      - text: "Если исход неизвестен, сверить результат у провайдера."
-        correct: true
-        explanation: "Локальный timeout не говорит, было ли списание."
-      - text: "Всегда отправлять новый ключ, чтобы сервер продолжил старый платёж."
-        correct: false
-        explanation: "Новый ключ может обозначать самостоятельную операцию."
-  - id: q08-2
-    skill: Идемпотентность
-    prompt: "Первый DELETE вернул 204, повторный 404. Какие утверждения верны при отсутствии других изменений?"
-    options:
-      - text: "Разные статусы делают DELETE неидемпотентным."
-        correct: false
-        explanation: "Сравнивается предназначенный эффект запроса."
-      - text: "После любого числа повторов ресурс остаётся удалён."
-        correct: true
-        explanation: "Это совместимо с идемпотентностью."
-      - text: "Идемпотентный метод запрещает записывать access log."
-        correct: false
-        explanation: "Побочные технические эффекты допустимы."
-  - id: q08-3
-    skill: Версии
-    prompt: "Клиент прочитал ETag v7 и пытается заменить ресурс, но другой клиент уже создал v8. Что следует из If-Match: \"v7\"?"
-    options:
-      - text: "Сервер может отклонить устаревшую запись со статусом 412."
-        correct: true
-        explanation: "Предусловие версии уже не выполняется."
-      - text: "Проверку и запись надо связать атомарно."
-        correct: true
-        explanation: "Раздельные операции оставляют race между проверкой и изменением."
-      - text: "Повтор запроса с тем же v7 обязательно запишет данные."
-        correct: false
-        explanation: "Устаревшее предусловие останется ложным."
+- id: q08-1
+  skill: Idempotency
+  prompt: A payment POST lost its response. The endpoint supports idempotency keys. How should the client recover?
+  options:
+  - text: Retry with the original key and parameters.
+    correct: true
+    explanation: The server can identify the original intent.
+  - text: Reconcile unknown outcomes with the provider.
+    correct: true
+    explanation: A timeout cannot establish whether the charge succeeded.
+  - text: Use a fresh key to continue the previous payment.
+    correct: false
+    explanation: A new key can create a second payment.
+- id: q08-2
+  skill: Idempotency
+  prompt: DELETE returns 204, then 404 on retry with no intervening changes. What does that imply?
+  options:
+  - text: Different statuses violate idempotency.
+    correct: false
+    explanation: Idempotency concerns intended effects.
+  - text: The resource remains deleted after any number of retries.
+    correct: true
+    explanation: This is consistent with idempotency.
+  - text: Idempotency forbids access logs.
+    correct: false
+    explanation: Incidental logging is allowed.
+- id: q08-3
+  skill: Versioning
+  prompt: 'A client sends If-Match: "v7" to replace a resource already updated to v8. Which statements hold?'
+  options:
+  - text: The server can reject the write with 412.
+    correct: true
+    explanation: The version precondition failed.
+  - text: Compare and write atomically.
+    correct: true
+    explanation: Separate steps leave a race window.
+  - text: Retrying with v7 guarantees success.
+    correct: false
+    explanation: The stale condition remains false.

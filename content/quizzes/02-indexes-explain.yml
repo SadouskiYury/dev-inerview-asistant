@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q02-1
-    skill: EXPLAIN
-    prompt: "Sort отдал 10 строк, его дочерний Bitmap Heap Scan — 80 000. Какие выводы верны?"
-    options:
-      - text: "Sort рассмотрел 80 000 кандидатов."
-        correct: true
-        explanation: "Нижний узел определяет объём входа сортировки."
-      - text: "Составной индекс с нужным порядком может убрать Sort."
-        correct: true
-        explanation: "Limit сможет остановить упорядоченный обход."
-      - text: "База прочитала ровно 10 строк, потому что в запросе LIMIT 10."
-        correct: false
-        explanation: "LIMIT ограничил результат, но сортировка ещё обработала вход."
-  - id: q02-2
-    skill: Индексы
-    prompt: "Нужен top 20 игроков одного турнира по score DESC, id ASC. Что даёт индекс (tournament_id, score DESC, id ASC)?"
-    options:
-      - text: "Индекс всегда выбирается независимо от данных."
-        correct: false
-        explanation: "Planner сравнивает стоимость доступных планов."
-      - text: "Индекс совместим с фильтром и порядком сортировки запроса."
-        correct: true
-        explanation: "При подходящем плане PostgreSQL может пройти нужный диапазон в правильном порядке."
-      - text: "LIMIT позволяет остановиться после получения нужных строк при подходящем Index Scan."
-        correct: true
-        explanation: "Больше не требуется читать и сортировать весь турнир для вычисления top 20."
-  - id: q02-3
-    skill: EXPLAIN
-    prompt: "EXPLAIN ANALYZE для UPDATE показал реальные строки. Что произошло?"
-    options:
-      - text: "UPDATE был выполнен."
-        correct: true
-        explanation: "ANALYZE исполняет команду для сбора статистики."
-      - text: "Были доступны только оценки planner."
-        correct: false
-        explanation: "Реальные строки и время появляются после исполнения."
-      - text: "Все изменения автоматически отменились."
-        correct: false
-        explanation: "Нужна явная стратегия выполнения, например изолированная тестовая БД."
+- id: q02-1
+  skill: EXPLAIN
+  prompt: A Sort node returns 10 rows but its Bitmap Heap Scan child emits 80,000 in one loop. What follows?
+  options:
+  - text: Sort considered 80,000 candidates.
+    correct: true
+    explanation: The child supplies its input.
+  - text: A matching composite index may eliminate Sort.
+    correct: true
+    explanation: An ordered scan can stop early.
+  - text: LIMIT 10 means only ten rows were read.
+    correct: false
+    explanation: The limit caps output, not sort input.
+- id: q02-2
+  skill: Indexes
+  prompt: Fetch the top 20 players in one tournament by score DESC, id ASC. What does an index on (tournament_id, score DESC, id ASC) offer?
+  options:
+  - text: The planner always uses it.
+    correct: false
+    explanation: The planner compares costs.
+  - text: It matches both filtering and ordering.
+    correct: true
+    explanation: Equal tournament IDs share the required ordering.
+  - text: An index scan can stop after 20 matching rows.
+    correct: true
+    explanation: It can avoid sorting the whole tournament.
+- id: q02-3
+  skill: EXPLAIN
+  prompt: EXPLAIN ANALYZE on an UPDATE reports actual row counts. What happened?
+  options:
+  - text: The UPDATE ran.
+    correct: true
+    explanation: ANALYZE executes the statement.
+  - text: Only planner estimates were collected.
+    correct: false
+    explanation: Actual rows require execution.
+  - text: All changes were automatically rolled back.
+    correct: false
+    explanation: Use an isolated test database or explicit rollback where appropriate.

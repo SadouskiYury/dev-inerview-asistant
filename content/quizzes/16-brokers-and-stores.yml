@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q16-1
-    skill: Брокеры
-    prompt: "Что верно для брокеров?"
-    options:
-      - text: "Core NATS гарантирует replay офлайн-подписчику."
-        correct: false
-        explanation: "Для сохранённого потока и replay нужен JetStream с подходящей конфигурацией."
-      - text: "RabbitMQ publisher confirm и consumer ack относятся к разным этапам."
-        correct: true
-        explanation: "Приём публикации не доказывает обработку задачи."
-      - text: "Kafka хранит запись по политике топика после обработки одной группой."
-        correct: true
-        explanation: "Другая группа может читать со своей позиции."
-  - id: q16-2
-    skill: Брокеры
-    prompt: "Новая группа должна перечитать события прошлой недели. Какой механизм подходит?"
-    options:
-      - text: "Kafka с достаточным retention и подходящим начальным offset."
-        correct: true
-        explanation: "События хранятся независимо от того, прочитала ли их другая группа."
-      - text: "Обычная очередь автоматически возвращает уже подтверждённые и удалённые сообщения."
-        correct: false
-        explanation: "После удаления стандартная очередь не является журналом для replay."
-      - text: "Core NATS хранит любое сообщение до появления подписчика."
-        correct: false
-        explanation: "Для персистентности в NATS нужен подходящий механизм, например JetStream."
-  - id: q16-3
-    skill: Доставка
-    prompt: "Consumer подтвердил задачу только после записи в БД и упал между этими действиями. Что возможно?"
-    options:
-      - text: "Запись в БД автоматически подтверждает сообщение брокеру."
-        correct: false
-        explanation: "Это две отдельные операции."
-      - text: "Брокер может выдать сообщение повторно."
-        correct: true
-        explanation: "Подтверждение не дошло, хотя бизнес-эффект уже произошёл."
-      - text: "Consumer должен распознать уже записанный эффект."
-        correct: true
-        explanation: "Стабильный идентификатор операции позволяет пережить повтор."
+- id: q16-1
+  skill: Brokers
+  prompt: A team compares messaging guarantees across brokers. Which statements hold?
+  options:
+  - text: Core NATS guarantees replay for offline subscribers.
+    correct: false
+    explanation: Use configured JetStream persistence for replay.
+  - text: RabbitMQ publisher confirms and consumer acknowledgments cover separate stages.
+    correct: true
+    explanation: Broker acceptance cannot prove processing.
+  - text: Kafka retains records according to topic policy after a group consumes them.
+    correct: true
+    explanation: Other groups maintain independent positions.
+- id: q16-2
+  skill: Brokers
+  prompt: A new consumer group needs to replay last week's events. Which mechanism fits?
+  options:
+  - text: Kafka with sufficient retention and a suitable starting offset.
+    correct: true
+    explanation: Other groups consuming records does not remove them.
+  - text: A standard queue automatically restores acknowledged, deleted messages.
+    correct: false
+    explanation: Deleted messages are unavailable for replay.
+  - text: Core NATS stores every message until someone subscribes.
+    correct: false
+    explanation: Persistence requires a mechanism such as JetStream.
+- id: q16-3
+  skill: Delivery
+  prompt: A consumer commits a database write and crashes before acknowledging the message. What can happen?
+  options:
+  - text: The commit automatically acknowledges the message.
+    correct: false
+    explanation: These operations are independent.
+  - text: The broker can redeliver the message.
+    correct: true
+    explanation: The business effect committed without acknowledgment.
+  - text: The consumer must recognize existing effects.
+    correct: true
+    explanation: Use a stable operation ID to handle redelivery.

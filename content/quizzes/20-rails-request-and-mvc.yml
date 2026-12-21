@@ -1,41 +1,42 @@
+---
 version: 1
 questions:
-  - id: q20-1
-    skill: MVC
-    prompt: "Кто что делает при POST оформления заказа?"
-    options:
-      - text: "Router сопоставляет HTTP-запрос с controller action."
-        correct: true
-        explanation: "Он выбирает обработчик по маршруту."
-      - text: "Общая операция записи защищает остаток и для HTTP, и для job."
-        correct: true
-        explanation: "Критичный инвариант действует во всех точках входа."
-      - text: "View должна резервировать товар при рендеринге."
-        correct: false
-        explanation: "View формирует представление результата."
-  - id: q20-2
-    skill: Конкурентность
-    prompt: "У Rails четыре Puma workers с пулом из пяти соединений в каждом. Ещё два процесса jobs имеют пул по три. Что верно?"
-    options:
-      - text: "Они могут совместно использовать до 26 соединений с этой БД."
-        correct: true
-        explanation: "Четыре HTTP-пула по пять плюс два job-пула по три."
-      - text: "Каждый дочерний процесс может безопасно использовать один и тот же открытый сокет master."
-        correct: false
-        explanation: "Клиенты должны создавать или переподключать соединения с учётом fork."
-      - text: "Copy-on-write может экономить память на страницах, которые процессы ещё не изменили."
-        correct: true
-        explanation: "После записи изменённая страница становится частной."
-  - id: q20-3
-    skill: MVC
-    prompt: "Где разместить правила допустимого перехода статуса заказа?"
-    options:
-      - text: "В доменной логике модели или отдельного объекта, доступного разным точкам входа."
-        correct: true
-        explanation: "Controller и background job могут обращаться к одному правилу."
-      - text: "В template, который скрывает кнопку."
-        correct: false
-        explanation: "View отвечает за представление и не защищает состояние заказа."
-      - text: "Только в middleware разбора HTTP."
-        correct: false
-        explanation: "Это правило предметной области, применимое и вне HTTP."
+- id: q20-1
+  skill: MVC
+  prompt: How should a Rails checkout POST divide responsibilities?
+  options:
+  - text: The router maps the HTTP request to a controller action.
+    correct: true
+    explanation: The route determines the handler.
+  - text: A shared write operation enforces stock constraints for HTTP and jobs.
+    correct: true
+    explanation: Every entry point needs the same invariant.
+  - text: The view reserves inventory while rendering.
+    correct: false
+    explanation: Views present the result.
+- id: q20-2
+  skill: Concurrency
+  prompt: Four Puma workers each have a pool of five connections. Two job processes each have three. Which statements hold?
+  options:
+  - text: Together they can use up to 26 connections to this database.
+    correct: true
+    explanation: Four times five plus two times three equals 26.
+  - text: Forked children can safely share a single open database socket inherited from the master.
+    correct: false
+    explanation: Connections must account for process forks.
+  - text: Copy-on-write can reduce memory consumption for untouched pages.
+    correct: true
+    explanation: Modified pages become private.
+- id: q20-3
+  skill: MVC
+  prompt: Where should Rails enforce valid order status transitions for web requests and background jobs?
+  options:
+  - text: Shared domain logic in a model or dedicated object.
+    correct: true
+    explanation: Both entry points can use the same rule.
+  - text: A template hiding the button.
+    correct: false
+    explanation: Presentation cannot protect stored state.
+  - text: Only in HTTP parsing middleware.
+    correct: false
+    explanation: Jobs bypass the HTTP layer.
