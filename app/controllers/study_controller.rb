@@ -1,5 +1,6 @@
 class StudyController < ApplicationController
-  before_action :local_only
+  before_action :require_login
+  before_action :require_admin, only: %i[preview confirm]
   before_action :catalog, only: %i[index save]
   before_action :load_card, only: %i[card practice live record play erase]
   rescue_from ArgumentError, ActionController::ParameterMissing do
@@ -37,6 +38,12 @@ class StudyController < ApplicationController
     return head :not_found unless entry
     attempt = Attempt.record!(entry, params[:version], params[:token], params[:rows])
     render json: attempt.data["results"]
+  end
+
+  def behavioral
+    @questions = PracticeCatalog.cards.select { |id, _| id.start_with?("b-") }
+    @originals = StudyStore.get("personal") || {}
+    @notes = StudyStore.list("answer/").index_by { |a| a["id"] }
   end
 
   def card
@@ -100,11 +107,6 @@ class StudyController < ApplicationController
   end
 
   private
-
-  def local_only
-    response.headers["Cache-Control"] = "no-store"
-    head :forbidden unless request.local?
-  end
 
   def load_card
     @id = params[:id]

@@ -1,13 +1,4 @@
 <%= turbo_frame_tag "workspace", data: { turbo_action: "advance" } do %>
-  <header class="masthead">
-    <div class="shell masthead-inner">
-      <%= link_to root_path, class: "brand" do %>
-        <span class="brand-mark" aria-hidden="true">&gt;_</span>
-        Подготовка к интервью
-      <% end %>
-      <%= link_to "Мой план", study_path, class: "secondary-button", data: { turbo_frame: "_top" } %>
-    </div>
-  </header>
   <div class="shell workspace">
     <aside class="topic-rail" data-controller="course-progress"
            data-action="quiz:progress@window->course-progress#refresh storage@window->course-progress#refresh">
@@ -37,7 +28,7 @@
       </header>
       <div class="lesson-copy"><article><%= render_lesson(@html, @lessons) %></article></div>
       <%= render "snapshot" if @lesson.id == "01-locking-and-idempotency" %>
-      <%= render "quiz", quiz: @quiz, progress_key: @lesson.progress_key(@quiz) %>
+      <%= render "quiz", quiz: @quiz, progress_key: @progress.fetch(@lesson.id)[:key] %>
       <nav class="lesson-pagination" aria-label="Lesson navigation">
         <% if @index.positive? %>
           <%= link_to "← Previous lesson", lesson_path(@lessons.fetch(@index - 1).id), class: "secondary-button" %>

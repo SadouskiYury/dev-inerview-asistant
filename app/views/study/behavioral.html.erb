@@ -1,0 +1,26 @@
+<main class="studio shell" data-turbo="false">
+  <p class="section-label">Interview practice · <%= @questions.size %> questions</p>
+  <h1>Behavioral interviews</h1>
+  <p><%= @originals.size %> private examples · <%= (@notes.keys & @questions.keys).size %> saved answers</p>
+  <% if admin? %><%= link_to "Import my DOCX", study_path(anchor: "import") %><% end %>
+  <% { "Introduction & motivation" => 1..4, "Experience & leadership" => 5..15, "Working style" => 16..19, "Situational questions" => 20..23 }.each do |title, numbers| %>
+    <section>
+      <h2><%= title %></h2>
+      <% numbers.each do |n| %>
+        <% id = "b-#{n}" %>
+        <div class="question-row">
+          <span class="section-label"><%= "%02d" % n %></span>
+          <div>
+            <%= link_to @originals[id]&.lines&.first || @questions[id][:title], card_path(id) %>
+            <% if @originals[id] || @notes[id] %>
+              <details><summary>My answers</summary>
+                <% if @originals[id] %><p class="case-copy"><%= @originals[id].lines.drop(1).join %></p><% end %>
+                <% if @notes[id] %><h3>Practice notes</h3><p class="case-copy"><%= @notes[id]["answer"] %></p><% end %>
+              </details>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+</main>

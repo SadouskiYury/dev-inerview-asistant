@@ -1,0 +1,25 @@
+<main class="studio shell" data-turbo="false">
+  <p class="section-label">Admin · <%= current_account["login"] %></p>
+  <h1>Workspace access</h1>
+  <p role="status"><%= notice %></p>
+  <%= link_to "Open my Behavioral interviews →", behavioral_path %>
+  <section>
+    <h2>Accounts</h2>
+    <% @users.each do |user| %>
+      <h3><%= user["login"] %> · <%= user["role"] %> <%= "· owner" if user["owner"] %> <%= "· blocked" if user["blocked"] %></h3>
+      <% next if user["owner"] || user["login"] == current_account["login"] || (!owner? && user["role"] == "admin") %>
+      <%= form_with url: admin_user_path(user["login"]), method: :patch do |f| %>
+        <label>Role <%= f.select :role, owner? ? %w[learner admin] : %w[learner], selected: user["role"] %></label>
+        <label><%= check_box_tag :blocked, "1", user["blocked"] %> Block access</label>
+        <%= f.submit "Update access", class: "secondary-button" %>
+      <% end %>
+    <% end %>
+  </section>
+  <section>
+    <h2>Add a learner</h2>
+    <%= form_with url: admin_users_path do %>
+      <%= render "sessions/fields", creating: true %>
+      <%= submit_tag "Create learner", class: "primary-button" %>
+    <% end %>
+  </section>
+</main>

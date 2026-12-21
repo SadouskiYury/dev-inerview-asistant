@@ -215,3 +215,16 @@ body {
 .studio .metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(280px,100%),1fr)); gap: 12px; }
 .studio .task-row { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 10px; padding-top: 12px; }
 .studio .save-bar { position: sticky; bottom: 0; background: var(--canvas); padding: 12px 0; }
+
+.masthead-inner, .main-links { flex-wrap: wrap; }
+.masthead-inner { padding-block: 14px; }
+.main-links { display: flex; align-items: center; gap: 12px 22px; color: var(--violet); font-size: 15px; }
+.main-links a:hover, .main-links button:hover { color: var(--gold); cursor: pointer; }
+.studio.sign-in { max-width: 520px; }
+.studio input[type=password], .studio select { background: var(--canvas); color: var(--ink); padding: 8px; }
+.studio label:has(input[type=password]), .studio input[type=password] { display: block; width: 100%; }
+.question-row { display: grid; grid-template-columns: 2rem 1fr; gap: 8px; padding-block: 14px; border-top: 1px solid var(--line); }
+.question-row > span { padding-top: 6px; }
+.question-row details { padding: 0; border: 0; margin: 6px 0 0; }
+.question-row summary { color: var(--muted); font-size: 14px; }
+.studio .case-copy { white-space: pre-line; line-height: 1.75; max-width: 75ch; }

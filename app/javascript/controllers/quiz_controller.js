@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["question", "summary"]
-  static values = { key: String, saved: Object }
+  static values = { key: String, saved: Object, guest: Boolean }
 
   connect() {
     this.results = {}
@@ -23,7 +23,7 @@ export default class extends Controller {
       // The quiz still works when storage is unavailable.
     }
     const imported = this.savedValue.token === this.token && this.savedValue.rows?.length === Object.keys(this.results).length
-    this.element.querySelector("[data-import]").hidden = imported || !Object.keys(this.results).length
+    this.element.querySelector("[data-import]").hidden = this.guestValue || imported || !Object.keys(this.results).length
     this.render()
   }
 
@@ -35,7 +35,7 @@ export default class extends Controller {
     const boxes = this.boxes(form)
     const selected = boxes.flatMap((box, index) => box.checked ? [index] : [])
     if (selected.length === 0) {
-      form.querySelector("[data-result]").textContent = "Выбери хотя бы один вариант."
+      form.querySelector("[data-result]").textContent = "Select at least one option."
       return
     }
 
@@ -62,7 +62,7 @@ export default class extends Controller {
       // Keep the result in memory when storage is unavailable.
     }
     this.dispatch("progress")
-    if (Object.keys(this.results).length) this.importProgress()
+    if (!this.guestValue && Object.keys(this.results).length) this.importProgress()
   }
 
   importProgress() {
@@ -72,7 +72,7 @@ export default class extends Controller {
     const status = this.element.querySelector("[data-sync]")
     const button = this.element.querySelector("[data-import]")
     button.hidden = true
-    status.textContent = "Сохранение…"
+    status.textContent = "Saving…"
     this.queue = this.queue.then(async () => {
       const response = await fetch("/study/attempts", {
         method: "POST", keepalive: true,
@@ -85,10 +85,10 @@ export default class extends Controller {
       results.forEach((correct, i) => { this.results[i].correct = correct })
       button.hidden = true
       this.render()
-      status.textContent = "Сохранено в SQLite"
+      status.textContent = "Saved to SQLite"
     }).catch(() => {
       if (this.token !== token) return
-      status.textContent = "Не удалось сохранить на сервере. Повтори отправку."
+      status.textContent = "Could not save your attempt. Try again."
       button.hidden = false
     })
   }
@@ -100,7 +100,7 @@ export default class extends Controller {
     this.element.classList.toggle("quiz-finished", finished)
     this.summaryTarget.hidden = !finished
     const score = this.summaryTarget.querySelector("[data-score]")
-    score.textContent = finished ? `Верно: ${attempts.filter(attempt => attempt.correct).length} из ${attempts.length}` : ""
+    score.textContent = finished ? `Correct: ${attempts.filter(attempt => attempt.correct).length} of ${attempts.length}` : ""
 
     this.questionTargets.forEach((question, index) => {
       question.hidden = !finished && index !== this.index

@@ -24,12 +24,16 @@ class LessonsController < ApplicationController
       data = entry == @lesson ? @quiz : entry.quiz
       [entry.id, { key: entry.progress_key(data), total: data.fetch("questions").size }]
     end
-    if request.local?
+    if current_account
       current = Attempt.all.select do |attempt|
         key = "interview-prep:#{attempt.slug}:#{attempt.data["version"]}"
         @progress.dig(attempt.slug, :key) == key
       end
       @saved = current.sort_by { |a| a.data["time"] }.index_by(&:slug).transform_values(&:data)
+    end
+    unless owner?
+      scope = current_account&.fetch("login") || "guest"
+      @progress.each_value { |item| item[:key] = "#{scope}-#{item[:key]}" }
     end
     @html = Kramdown::Document.new(@lesson.reading).to_html
   end

@@ -1,24 +1,24 @@
 <% questions = quiz.fetch("questions") %>
-<section id="practice" class="quiz" data-controller="quiz" data-quiz-saved-value="<%= (@saved&.dig(@lesson.id) || {}).to_json %>" data-quiz-key-value="<%= progress_key %>">
+<section id="practice" class="quiz" data-controller="quiz" data-quiz-guest-value="<%= !current_account %>" data-quiz-saved-value="<%= (@saved&.dig(@lesson.id) || {}).to_json %>" data-quiz-key-value="<%= progress_key %>">
   <header class="quiz-header">
     <h2 class="quiz-title">Knowledge Check</h2>
   </header>
   <p data-sync role="status"></p>
-  <button type="button" class="secondary-button" hidden data-import data-action="quiz#importProgress">Перенести результат браузера в SQLite</button>
+  <button type="button" class="secondary-button" hidden data-import data-action="quiz#importProgress">Import this attempt from the browser</button>
   <div data-quiz-target="summary" class="quiz-summary" hidden>
     <h3 data-score tabindex="-1"></h3>
-    <button type="button" class="secondary-button" data-action="quiz#restart">Пройти заново</button>
+    <button type="button" class="secondary-button" data-action="quiz#restart">Try again</button>
   </div>
   <% questions.each_with_index do |question, index| %>
     <div class="quiz-panel" data-quiz-target="question" <%= "hidden" unless index.zero? %>>
       <form data-action="submit->quiz#check">
-        <p class="quiz-hint" tabindex="-1">Вопрос <%= index + 1 %> из <%= questions.size %></p>
+        <p class="quiz-hint" tabindex="-1">Question <%= index + 1 %> of <%= questions.size %></p>
         <fieldset>
           <legend class="quiz-question"><%= question.fetch("prompt") %></legend>
           <% if question["code"] %>
             <pre class="quiz-code"><code><%= question.fetch("code").chomp %></code></pre>
           <% end %>
-          <p class="quiz-hint" data-instruction>Отметь все верные варианты.</p>
+          <p class="quiz-hint" data-instruction>Select all correct answers.</p>
           <% question.fetch("options").each do |option| %>
             <div class="answer" data-answer>
               <label class="answer-label">
@@ -26,14 +26,14 @@
                 <span class="answer-text"><%= option.fetch("text") %></span>
               </label>
               <p hidden data-explanation class="answer-explanation <%= option.fetch('correct') ? 'is-correct' : 'is-incorrect' %>">
-                <strong><%= option.fetch("correct") ? "Верный вариант." : "Неверный вариант." %></strong>
+                <strong><%= option.fetch("correct") ? "Correct choice." : "Incorrect choice." %></strong>
                 <%= option.fetch("explanation") %>
               </p>
             </div>
           <% end %>
         </fieldset>
         <div class="quiz-actions" data-submit>
-          <button type="submit" class="primary-button"><%= index + 1 == questions.size ? "Показать результат" : "Ответить и продолжить" %></button>
+          <button type="submit" class="primary-button"><%= index + 1 == questions.size ? "Show results" : "Submit and continue" %></button>
           <p data-result aria-live="polite" class="quiz-result"></p>
         </div>
       </form>

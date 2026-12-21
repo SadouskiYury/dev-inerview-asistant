@@ -1,0 +1,12 @@
+<main class="studio shell sign-in" data-turbo="false">
+  <p class="section-label">Local workspace</p>
+  <h1><%= @setup ? "Create your admin account" : "Sign in" %></h1>
+  <% if @setup %><p>The first administrator owns the existing study history and private interview answers on this computer.</p><% end %>
+  <p role="alert"><%= alert %></p>
+  <section>
+    <%= form_with url: (@setup ? setup_path : login_path) do %>
+      <%= render "fields", creating: @setup %>
+      <%= submit_tag @setup ? "Create admin" : "Sign in", class: "primary-button" %>
+    <% end %>
+  </section>
+</main>

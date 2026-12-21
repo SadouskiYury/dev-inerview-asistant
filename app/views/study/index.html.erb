@@ -93,10 +93,12 @@
     <% end %>
     <div class="save-bar"><%= f.submit "Сохранить план", class: "primary-button" %></div>
   <% end %>
-  <details><summary>Мои материалы · импорт 23 ответов из DOCX</summary>
+  <% if admin? %>
+  <details id="import" open><summary>Мои материалы · импорт 23 ответов из DOCX</summary>
     <%= form_with url: study_import_path, multipart: true do |f| %>
       <%= f.file_field :document, accept: ".docx", required: true %>
       <%= f.submit "Предпросмотр", class: "secondary-button" %>
     <% end %>
   </details>
+  <% end %>
 </main>

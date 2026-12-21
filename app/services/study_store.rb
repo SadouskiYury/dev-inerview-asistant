@@ -1,6 +1,7 @@
 require "open3"
 
-# A single local profile. Keep the CLI boundary here until the sqlite3 gem is available.
+# Existing unprefixed study data belongs only to the initial owner.
+
 class StudyStore
   def self.path
     raise "Local study only" unless Rails.env.development? || Rails.env.test?
@@ -30,24 +31,30 @@ class StudyStore
     "CAST(X'#{value.to_s.unpack1("H*")}' AS TEXT)"
   end
 
+  def self.scoped(key)
+    account = Account::Current.account
+    return key if key.start_with?("account/") || !account || account["owner"]
+    "profiles/#{account.fetch('login')}/#{key}"
+  end
+
   def self.list(prefix)
-    run("SELECT body FROM items WHERE instr(id, #{literal(prefix)}) = 1 ORDER BY rowid;")
+    run("SELECT body FROM items WHERE instr(id, #{literal(scoped(prefix))}) = 1 ORDER BY rowid;")
       .lines.map { |line| JSON.parse(line) }
   end
 
   def self.get(id)
-    data = run("SELECT body FROM items WHERE id = #{literal(id)};")
+    data = run("SELECT body FROM items WHERE id = #{literal(scoped(id))};")
     JSON.parse(data) if data.present?
   end
 
   def self.put(id, data, condition: "1")
     run(<<~SQL)
-      INSERT INTO items VALUES (#{literal(id)}, #{literal(JSON.generate(data))})
+      INSERT INTO items VALUES (#{literal(scoped(id))}, #{literal(JSON.generate(data))})
       ON CONFLICT(id) DO UPDATE SET body=excluded.body WHERE #{condition};
     SQL
   end
 
   def self.delete(id)
-    run("DELETE FROM items WHERE id = #{literal(id)};")
+    run("DELETE FROM items WHERE id = #{literal(scoped(id))};")
   end
 end

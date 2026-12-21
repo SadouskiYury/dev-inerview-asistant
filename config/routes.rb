@@ -1,4 +1,12 @@
 Rails.application.routes.draw do
+  get "login", to: "sessions#new"
+  post "login", to: "sessions#create"
+  post "setup", to: "sessions#setup"
+  delete "logout", to: "sessions#destroy"
+  get "admin", to: "admin#index"
+  post "admin/users", to: "admin#create"
+  patch "admin/users/:login", to: "admin#update", as: :admin_user
+  get "behavioral", to: "study#behavioral"
   root "lessons#show"
   get "lessons/:id", to: "lessons#show", as: :lesson
   get "study", to: "study#index"
