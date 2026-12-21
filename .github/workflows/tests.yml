@@ -1,0 +1,53 @@
+name: Tests
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RAILS_ENV: test
+      BUNDLE_FROZEN: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check SQLite and Chrome
+        run: |
+          if ! command -v sqlite3 >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y sqlite3
+          fi
+          sqlite3 :memory: "SELECT sqlite_version(), json_array_length('[1]');"
+          google-chrome --version
+      - name: Build assets
+        run: bin/rails tailwindcss:build
+      - name: RSpec including RackTest
+        run: bundle exec rspec
+      - name: Rails integration tests
+        run: bin/rails test
+      - name: JavaScript controllers
+        run: node --test spec/javascript/*.mjs
+      - name: RSpec browser tests
+        env:
+          BROWSER: chrome
+        run: bundle exec rspec spec/system
+      - name: Rails browser tests
+        run: bin/rails test:system
