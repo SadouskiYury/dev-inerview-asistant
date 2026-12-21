@@ -5,10 +5,16 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  around_action :use_locale
   before_action :load_account
   helper_method :current_account, :admin?, :owner?
 
   private
+
+  def use_locale(&action)
+    preferred = cookies[:locale].presence_in(I18n.available_locales.map(&:to_s))
+    I18n.with_locale(preferred || I18n.default_locale, &action)
+  end
 
   def load_account
     return head :forbidden unless request.local?

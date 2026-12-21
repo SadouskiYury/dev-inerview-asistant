@@ -1,9 +1,9 @@
 <main class="studio shell" data-turbo="false">
-  <p class="section-label">Interview practice · <%= @questions.size %> questions</p>
-  <h1>Behavioral interviews</h1>
-  <p><%= @originals.size %> private examples · <%= (@notes.keys & @questions.keys).size %> saved answers</p>
-  <% if admin? %><%= link_to "Import my DOCX", study_path(anchor: "import") %><% end %>
-  <% { "Introduction & motivation" => 1..4, "Experience & leadership" => 5..15, "Working style" => 16..19, "Situational questions" => 20..23 }.each do |title, numbers| %>
+  <p class="section-label"><%= t("workspace.behavioral.count", number: @questions.size) %></p>
+  <h1><%= t("workspace.behavioral.heading") %></h1>
+  <p><%= t("workspace.behavioral.counts", examples: @originals.size, answers: (@notes.keys & @questions.keys).size) %></p>
+  <% if admin? %><%= link_to t("workspace.behavioral.import"), study_path(anchor: "import") %><% end %>
+  <% { t("workspace.behavioral.intro") => 1..4, t("workspace.behavioral.experience") => 5..15, t("workspace.behavioral.style") => 16..19, t("workspace.behavioral.cases") => 20..23 }.each do |title, numbers| %>
     <section>
       <h2><%= title %></h2>
       <% numbers.each do |n| %>
@@ -11,11 +11,11 @@
         <div class="question-row">
           <span class="section-label"><%= "%02d" % n %></span>
           <div>
-            <%= link_to @originals[id]&.lines&.first || @questions[id][:title], card_path(id) %>
+            <%= link_to (I18n.locale == :en && @originals[id]&.lines&.first) || @questions[id][:title], card_path(id) %>
             <% if @originals[id] || @notes[id] %>
-              <details><summary>My answers</summary>
-                <% if @originals[id] %><p class="case-copy"><%= @originals[id].lines.drop(1).join %></p><% end %>
-                <% if @notes[id] %><h3>Practice notes</h3><p class="case-copy"><%= @notes[id]["answer"] %></p><% end %>
+              <details><summary><%= t("workspace.behavioral.answers") %></summary>
+                <% if @originals[id] %><p class="case-copy"><%= I18n.locale == :en ? @originals[id].lines.drop(1).join : @originals[id] %></p><% end %>
+                <% if @notes[id] %><h3><%= t("workspace.behavioral.notes") %></h3><p class="case-copy"><%= @notes[id]["answer"] %></p><% end %>
               </details>
             <% end %>
           </div>

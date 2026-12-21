@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { id: String }
+  static values = { id: String, messages: Object }
   static targets = ["history", "reply", "player", "transcript", "status"]
 
   connect() {
@@ -29,9 +29,9 @@ export default class extends Controller {
       this.historyTarget.append(line)
       this.replyTarget.value = ""
       this.turn++
-      this.statusTarget.textContent = this.turn === 2 ? "Ответь вслух и проверь критерии выше." : ""
+      this.statusTarget.textContent = this.turn === 2 ? this.messagesValue?.done : ""
     } catch {
-      this.statusTarget.textContent = "Нет связи. What would you check first?"
+      this.statusTarget.textContent = this.messagesValue?.offline
     } finally {
       button.disabled = this.turn >= 2
     }
@@ -53,14 +53,14 @@ export default class extends Controller {
         URL.revokeObjectURL(this.url)
         this.url = URL.createObjectURL(this.blob)
         this.playerTarget.src = this.url
-        this.statusTarget.textContent = "Можно прослушать запись"
+        this.statusTarget.textContent = this.messagesValue?.ready
       }
       this.recorder.start()
-      this.statusTarget.textContent = "Идёт запись"
+      this.statusTarget.textContent = this.messagesValue?.recording
       this.timer = setTimeout(() => this.stop(), 90000)
     } catch {
       this.stop()
-      this.statusTarget.textContent = "Запись недоступна. Можно ответить текстом."
+      this.statusTarget.textContent = this.messagesValue?.denied
     }
   }
 
@@ -73,7 +73,7 @@ export default class extends Controller {
 
   async save() {
     if (!this.blob || this.busy) {
-      this.statusTarget.textContent = "Сначала запиши ответ и останови запись"
+      this.statusTarget.textContent = this.messagesValue?.missing
       return
     }
     const form = new FormData()
@@ -83,7 +83,7 @@ export default class extends Controller {
       await this.post("/study/audio/" + this.idValue, form)
       location.reload()
     } catch {
-      this.statusTarget.textContent = "Не удалось сохранить. Ограничение 6 МБ."
+      this.statusTarget.textContent = this.messagesValue?.failure
     }
   }
 

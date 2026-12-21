@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="<%= I18n.locale %>">
   <head>
-    <title>Подготовка к интервью · Ruby Backend</title>
+    <title><%= t("navigation.brand") %> · Ruby</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#14131c">
     <%= csrf_meta_tags %>
@@ -10,21 +10,7 @@
     <%= javascript_importmap_tags %>
   </head>
   <body>
-    <header class="masthead" data-turbo="false">
-      <div class="shell masthead-inner">
-        <%= link_to root_path, class: "brand" do %><span class="brand-mark">&gt;_</span> Interview Prep<% end %>
-        <nav class="main-links" aria-label="Main">
-          <%= link_to "Course", root_path %>
-          <%= link_to "Behavioral", behavioral_path %>
-          <%= link_to "Code review", card_path("r-1") %>
-          <%= link_to "Мой план", study_path %>
-          <% if admin? %><%= link_to "Admin", admin_path %><% end %>
-          <% if current_account %>
-            <%= button_to "Sign out", logout_path, method: :delete %>
-          <% else %><%= link_to "Sign in", login_path, class: "secondary-button" %><% end %>
-        </nav>
-      </div>
-    </header>
+    <%= render "layouts/masthead" %>
     <%= yield %>
   </body>
 </html>

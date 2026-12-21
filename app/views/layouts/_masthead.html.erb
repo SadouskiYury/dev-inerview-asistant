@@ -1,0 +1,34 @@
+<header class="masthead" data-turbo="false">
+  <div class="shell masthead-inner">
+    <%= link_to root_path, class: "brand", aria: { label: t("navigation.brand") } do %>
+      <span class="brand-mark" aria-hidden="true">&gt;_</span>
+      <span class="brand-name"><%= t("navigation.brand") %></span>
+    <% end %>
+    <nav class="main-links" aria-label="<%= t("navigation.main") %>">
+      <% { course: root_path, behavioral: behavioral_path, review: card_path("r-1"), plan: study_path }.each do |section, path| %>
+        <%= link_to t("navigation.#{section}"), path, aria: { current: ("page" if navigation_section == section) } %>
+      <% end %>
+    </nav>
+    <div class="account-links">
+      <% if admin? %>
+        <%= link_to t("navigation.admin"), admin_path, aria: { current: ("page" if controller_name == "admin") } %>
+      <% end %>
+      <%= form_with url: locale_path, class: "locale-switch" do %>
+        <div class="language-control">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.6 6.5Q12 9 19.4 6.5M4.6 17.5Q12 15 19.4 17.5"/>
+          </svg>
+          <% label = t("navigation.language") %>
+          <%= select_tag :locale, options_for_select([["English", "en", { lang: "en" }], ["Русский", "ru", { lang: "ru" }]], I18n.locale.to_s),
+                id: "locale-picker", aria: { label: label }, title: "#{label} · #{I18n.locale.upcase}" %>
+        </div>
+        <noscript><%= submit_tag t("navigation.change") %></noscript>
+      <% end %>
+      <% if current_account %>
+        <%= button_to t("navigation.logout"), logout_path, method: :delete, class: "account-action" %>
+      <% else %>
+        <%= link_to t("navigation.login"), login_path, class: "account-action" %>
+      <% end %>
+    </div>
+  </div>
+</header>

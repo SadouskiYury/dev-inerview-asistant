@@ -1,0 +1,59 @@
+en:
+  navigation:
+    brand: Interview Prep
+    main: Main
+    course: Course
+    behavioral: Behavioral
+    review: Code review
+    plan: My plan
+    admin: Admin
+    logout: Sign out
+    login: Sign in
+    language: Language
+    change: Apply
+  messages:
+    invalid_login: Check your username and password.
+    created: Learner created.
+    bad_account: Check the username and password. Usernames must be unique.
+    changed: Account updated. Previous sessions revoked.
+    invalid: Check your answers and task version.
+    plan: Plan saved
+    answer: Answer saved
+    goal: Senior Ruby Backend
+    followups:
+      - What would you clarify first?
+      - How would you check the result?
+  course:
+    table: Lesson table
+    outline: Course outline
+    modules: Course modules
+    jump: Jump to quiz
+    previous: ← Previous lesson
+    next: Next lesson →
+    completed: "Lessons completed: %{done} of %{total}"
+  quiz:
+    heading: Knowledge Check
+    sync: Import this attempt from the browser
+    retry: Try again
+    position: Question %{number} of %{total}
+    instructions: Select all correct answers.
+    correct: Correct choice.
+    incorrect: Incorrect choice.
+    results: Show results
+    submit: Submit and continue
+    feedback:
+      empty: Select at least one option.
+      saving: Saving…
+      saved: Saved to SQLite
+      failed: Could not save your attempt. Try again.
+      score: "Correct: {score} of {total}"
+  snapshot:
+    title: When does SELECT see new stock?
+    task: A PostgreSQL inventory row shows two units. Another transaction adds one. Under READ COMMITTED, choose when the next SELECT starts and predict its result.
+    timing: Read timing
+    before: Before COMMIT
+    after: After COMMIT
+    result: SELECT result
+    units: units
+    old: The update is uncommitted. The snapshot still shows the old quantity.
+    new: The update committed before SELECT began. The new snapshot includes the extra unit.

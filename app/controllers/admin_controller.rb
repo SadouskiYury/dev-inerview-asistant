@@ -8,7 +8,7 @@ class AdminController < ApplicationController
 
   def create
     account = Account.create(params[:login], params[:password])
-    redirect_to admin_path, notice: account ? "Learner created." : "Check the username and password. Usernames must be unique."
+    redirect_to admin_path, notice: account ? t("messages.created") : t("messages.bad_account")
   end
 
   def update
@@ -19,6 +19,6 @@ class AdminController < ApplicationController
     return head :bad_request unless %w[admin learner].include?(params[:role])
     account.merge!("role" => params[:role], "blocked" => params[:blocked] == "1", "revision" => SecureRandom.uuid)
     StudyStore.put("account/#{account.fetch('login')}", account)
-    redirect_to admin_path, notice: "Account updated. Previous sessions revoked."
+    redirect_to admin_path, notice: t("messages.changed")
   end
 end

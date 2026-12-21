@@ -15,7 +15,7 @@ RSpec.describe "Study workflows", type: :request do
     2.times { post "/study/attempts", params: params, as: :json }
     expect(response.parsed_body).to include(false)
     get "/study"
-    expect(response.body).to include("Обязательные задания · 1 из 1", "Что повторить")
+    expect(response.body).to include("Required tasks · 1 of 1", "What to review")
     post "/study", params: { goal: "Go", target: 90 }
     expect(Attempt.all.size).to eq(1)
     post "/study/attempts", params: params.merge(version: -1), as: :json
@@ -29,8 +29,12 @@ RSpec.describe "Study workflows", type: :request do
         zip.write("<doc>" + (1..23).map { |i| "<p><t>#{i}. Question</t></p><p><t>private &lt;script&gt;</t></p>" }.join + "</doc>")
       end
       post "/study/import", params: { document: Rack::Test::UploadedFile.new(file.path, "application/zip") }
-      expect(response.body).to include("Проверить 23")
+      expect(response.body).to include("Review 23 personal answers")
       expect(StudyStore.get("personal")).to be_nil
+      post "/locale", params: { locale: "ru" }
+      get "/study/import"
+      expect(response.body).to include("Проверить 23 личных ответа")
+      post "/locale", params: { locale: "en" }
       token = StudyStore.get("draft")["token"]
       post "/study/confirm", params: { token:, save: "yes" }
       get "/study/cards/b-1"
@@ -43,14 +47,14 @@ RSpec.describe "Study workflows", type: :request do
   it "requires consent and limits follow-ups to two, with a fallback when offline" do
     flag("BEHAVIORAL_LIVE")
     get "/study/cards/b-20"
-    expect(response.body).to include("Отправить реплику модели")
+    expect(response.body).to include("Send reply to model")
     params = { id: "b-20", reply: "Ask about risk" }
     post "/study/live", params:, as: :json
     expect(response.status).to eq(403)
     allow(Net::HTTP).to receive(:new).and_raise(Errno::ECONNREFUSED)
     2.times do |turn|
       post "/study/live", params: params.merge(consent: true), as: :json
-      expect(response.parsed_body["question"]).to eq(Interviewer::FALLBACK[turn])
+      expect(response.parsed_body["question"]).to eq(I18n.t("messages.followups")[turn])
     end
     post "/study/live", params: params.merge(consent: true), as: :json
     expect(response.status).to eq(429)
@@ -69,7 +73,7 @@ RSpec.describe "Study workflows", type: :request do
       expect(response.body).to eq("audio bytes")
       get "/study/cards/b-2"
       expect(response.body).to include("My notes")
-      expect(response.body).not_to include("Отправить реплику модели")
+      expect(response.body).not_to include("Send reply to model")
       delete "/study/audio/b-2"
       expect(StudyStore.get("audio/b-2")).to be_nil
     end

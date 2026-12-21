@@ -1,12 +1,12 @@
 <main class="studio shell sign-in" data-turbo="false">
-  <p class="section-label">Local workspace</p>
-  <h1><%= @setup ? "Create your admin account" : "Sign in" %></h1>
-  <% if @setup %><p>The first administrator owns the existing study history and private interview answers on this computer.</p><% end %>
+  <p class="section-label"><%= t("workspace.auth.local") %></p>
+  <h1><%= @setup ? t("workspace.auth.setup") : t("workspace.auth.login") %></h1>
+  <% if @setup %><p><%= t("workspace.auth.owner") %></p><% end %>
   <p role="alert"><%= alert %></p>
   <section>
     <%= form_with url: (@setup ? setup_path : login_path) do %>
       <%= render "fields", creating: @setup %>
-      <%= submit_tag @setup ? "Create admin" : "Sign in", class: "primary-button" %>
+      <%= submit_tag @setup ? t("workspace.auth.create") : t("workspace.auth.login"), class: "primary-button" %>
     <% end %>
   </section>
 </main>

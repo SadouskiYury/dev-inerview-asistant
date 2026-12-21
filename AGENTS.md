@@ -21,3 +21,9 @@ configuration and documentation. Read-only reviews need no entry.
 
 The coordinating agent checks the final diff for missing or duplicate entries
 before committing. A changelog-only edit does not need a recursive entry.
+
+## Language and verification
+
+Keep UI and public learning materials available in English and Russian. Preserve common technical terms such as SOLID, CAP and ACID. Keep answer IDs and scoring positions identical across locales. Never translate or commit private user answers.
+
+Run the relevant tests before committing. Use a feature branch and a pull request for changes spanning multiple parts of the application. Report separately which checks ran locally and which ran in GitHub Actions.

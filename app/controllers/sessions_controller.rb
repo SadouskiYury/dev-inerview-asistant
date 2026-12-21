@@ -22,7 +22,7 @@ class SessionsController < ApplicationController
 
   def sign_in(account)
     unless account
-      flash.now[:alert] = "Check your username and password."
+      flash.now[:alert] = t("messages.invalid_login")
       return render :new, status: 422
     end
     destination = session[:return_path]

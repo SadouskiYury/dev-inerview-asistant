@@ -1,53 +1,48 @@
 require "yaml"
 
 class LessonCatalog
-  DOCS = Rails.root.join("docs")
-  ROOT = DOCS.join("sessions")
-  PRACTICE_HEADINGS = ["Knowledge Check", "Interactive Knowledge Check"].freeze
+  CONTENT = Rails.root.join("content")
+  RUSSIAN = YAML.safe_load_file(CONTENT.join("course.ru.yml"))
+  TRANSLATIONS = YAML.safe_load_file(CONTENT.join("quizzes/ru.yml"))
+
   Entry = Data.define(:id, :title, :module_name) do
     def path
-      ROOT.join("#{id}.md")
+      CONTENT.join("readings", I18n.locale.to_s, "#{id}.md")
     end
 
+    def reading = path.read
+
     def quiz
-      YAML.safe_load_file(Rails.root.join("content/quizzes", "#{id}.yml"))
+      data = YAML.safe_load_file(CONTENT.join("quizzes", "#{id}.yml"))
+      return data if I18n.locale == :en
+
+      # Both languages share the version, question IDs, code and exact answer key.
+      data.fetch("questions").each do |question|
+        text = TRANSLATIONS.fetch(question.fetch("id"))
+        question.merge!(text.slice("prompt", "skill"))
+        question.fetch("options").each_with_index do |option, i|
+          option.merge!(text.fetch("options").fetch(i).slice("text", "explanation"))
+        end
+        question["code"] = text["code"] if text.key?("code")
+      end
+      data
     end
 
     def progress_key(quiz_data = quiz)
       "interview-prep:#{id}:#{quiz_data.fetch('version')}"
     end
-
-    def reading
-      practice = false
-      fence = nil
-      path.each_line.with_index.reject do |line, index|
-        if (marker = line.match(/\A(~{3,})(.*)/))
-          if fence
-            fence = nil if marker[1] == fence && marker[2].strip.empty?
-          else
-            fence = marker[1]
-          end
-          next practice
-        end
-        next practice if fence
-
-        if (heading = line.match(/\A## (.+)/))
-          practice = PRACTICE_HEADINGS.include?(heading[1].strip)
-        end
-        practice || (index.zero? && line.start_with?("# ")) ||
-          line.start_with?("[Next:", "[Interactive Knowledge Check]")
-      end.map(&:first).join
-    end
   end
 
   def self.all
     module_name = nil
-    DOCS.join("README.md").each_line.filter_map do |line|
+    Rails.root.join("docs/README.md").each_line.filter_map do |line|
       if (heading = line.match(/\A## (.+)/))
         module_name = heading[1]
         nil
       elsif (lesson = line.match(%r{\A\d+\. \[([^\]]+)\]\(sessions/([\w-]+)\.md\)\s*\z}))
-        Entry.new(id: lesson[2], title: lesson[1], module_name: module_name)
+        title = I18n.locale == :ru ? RUSSIAN["lessons"].fetch(lesson[2]) : lesson[1]
+        group = I18n.locale == :ru ? RUSSIAN["modules"].fetch(module_name) : module_name
+        Entry.new(id: lesson[2], title:, module_name: group)
       end
     end
   end

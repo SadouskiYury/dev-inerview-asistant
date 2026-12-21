@@ -1,14 +1,14 @@
 <main class="studio shell" data-turbo="false">
-  <%= link_to "← Мой план", study_path %>
+  <%= link_to t("workspace.practice.back"), study_path %>
   <p role="status"><%= notice %></p>
-  <p class="section-label"><%= @id %> · Practice</p>
-  <% if @id.start_with?("b-") %><%= link_to "All Behavioral questions", behavioral_path %><% end %>
-  <h1><%= @personal&.lines&.first || @card[:title] %></h1>
-  <p class="case-copy"><%= @card[:task] || "Answer aloud in English. Use STAR for past experiences. For hypothetical situations, compare options and explain how you would verify the outcome." %></p>
-  <% if @personal %><details><summary>My original answer</summary><pre><%= @personal %></pre></details><% end %>
+  <p class="section-label"><%= @id %> · <%= t("workspace.practice.name") %></p>
+  <% if @id.start_with?("b-") %><%= link_to t("workspace.practice.all"), behavioral_path %><% end %>
+  <h1><%= (I18n.locale == :en && @personal&.lines&.first) || @card[:title] %></h1>
+  <p class="case-copy"><%= @card[:task] || t("workspace.practice.instructions") %></p>
+  <% if @personal %><details><summary><%= t("workspace.practice.original") %></summary><pre><%= @personal %></pre></details><% end %>
   <%= form_with url: card_path(@id) do |f| %>
     <% if @id.start_with?("b-") %>
-      <label>Story name · reuse this name to link related answers
+      <label><%= t("workspace.practice.story") %>
         <%= f.text_field :story, value: @answer["story"], list: "stories" %>
       </label>
       <datalist id="stories"><% @stories.pluck("story").uniq.each do |title| %><option value="<%= title %>"></option><% end %></datalist>
@@ -16,25 +16,25 @@
         <%= link_to @cards[a["id"]][:title], card_path(a["id"]) %>
       <% end %>
     <% end %>
-    <label>My answer <%= f.text_area :answer, value: @answer["answer"], required: true, rows: 5 %></label>
+    <label><%= t("workspace.practice.answer") %> <%= f.text_area :answer, value: @answer["answer"], required: true, rows: 5 %></label>
     <% if @card[:patch] %>
-      <label>AI prompt <%= f.text_area :prompt, value: @answer["prompt"], rows: 4 %></label>
-      <details><summary>Show patch</summary><pre><%= @card[:patch] %></pre></details>
-      <label>Decision and test <%= f.text_area :verdict, value: @answer["verdict"], rows: 3 %></label>
+      <label><%= t("workspace.practice.prompt") %> <%= f.text_area :prompt, value: @answer["prompt"], rows: 4 %></label>
+      <details><summary><%= t("workspace.practice.show_patch") %></summary><pre><%= @card[:patch] %></pre></details>
+      <label><%= t("workspace.practice.verdict") %> <%= f.text_area :verdict, value: @answer["verdict"], rows: 3 %></label>
     <% end %>
-    <details><summary><%= @id.start_with?("b-") ? "Fictional example" : "Review guide" %></summary>
+    <details><summary><%= @id.start_with?("b-") ? t("workspace.practice.fictional") : t("workspace.practice.guide") %></summary>
       <p class="case-copy"><%= @card[:key] %></p>
-      <% if @id.start_with?("b-") %><p>What would you do differently next time?</p><% end %>
+      <% if @id.start_with?("b-") %><p><%= t("workspace.practice.followup") %></p><% end %>
     </details>
-    <section><h3>Self-assessment</h3>
+    <section><h3><%= t("workspace.practice.self_assessment") %></h3>
       <% @card[:marks].each_with_index do |mark,i| %>
         <label><%= check_box_tag "marks[]", i, Array(@answer["marks"]).include?(i.to_s) %> <%= mark %></label>
       <% end %>
-      <p><%= @answer["marks"]&.size || 0 %>/<%= @card[:marks].size %> · saved</p>
-      <%= f.submit "Save answer", class: "primary-button" %>
+      <p><%= @answer["marks"]&.size || 0 %>/<%= @card[:marks].size %> · <%= t("workspace.practice.saved") %></p>
+      <%= f.submit t("workspace.practice.save"), class: "primary-button" %>
     </section>
   <% end %>
   <% if (live? || recording?) %><%= render "interview" %><% end %>
   <% next_id = @id.sub(/\d+$/) { |n| (n.to_i + 1).to_s } %>
-  <%= link_to "Next task →", card_path(next_id) if PracticeCatalog.cards.key?(next_id) %>
+  <%= link_to t("workspace.practice.next_task"), card_path(next_id) if PracticeCatalog.cards.key?(next_id) %>
 </main>

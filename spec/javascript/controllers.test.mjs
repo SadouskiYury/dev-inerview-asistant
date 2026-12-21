@@ -16,7 +16,7 @@ test("quiz posts selections in order and can retry a failed write", async t => {
   globalThis.document = { querySelector: () => null }
   const quiz = Object.assign(new Quiz(), {
     element: { querySelector: key => key === "[data-sync]" ? status : button },
-    queue: Promise.resolve(), keyValue: "interview-prep:ruby:3", token: "test",
+    labelsValue: {}, queue: Promise.resolve(), keyValue: "interview-prep:ruby:3", token: "test",
     results: { 0: { selected: [1] } }, render() {}
   })
   const requests = []
