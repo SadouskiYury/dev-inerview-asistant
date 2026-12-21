@@ -14,6 +14,8 @@
 
 ### Changed
 
+- **[main]** Isolated both test runners from development and restricted database resets to the test SQLite path.
+
 - **[ci]** Rewrote the English readings for lessons 00–09 and localized their Russian explanations, preserving SQL examples, execution plans and source links.
 - **[practice]** Translated all 36 behavioral, code review and diagnostic cards into Russian while preserving patch code and scoring positions. Prepared English and Russian readings for lessons 19–26 with standard technical names.
 - **[ui]** Localized account management, study plans, practice cards, imports and audio controls in English and Russian. Preserved private originals and prepared English and Russian readings for lessons 10–18. Reviewed all 82 Russian quiz questions and clarified scenarios, answer choices and explanations.
