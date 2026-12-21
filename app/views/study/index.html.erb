@@ -1,0 +1,102 @@
+<main class="studio shell" data-turbo="false">
+  <nav><%= link_to "← Уроки", root_path %> · <a href="#report">Результаты</a> · <a href="#edit">Настроить план</a> · <a href="#library">Библиотека</a></nav>
+  <p role="status"><%= notice %></p>
+  <p class="section-label">Сегодня · <%= Date.current.strftime("%d.%m") %></p>
+  <h1><%= @plan["goal"] %></h1>
+  <% if @plan["date"].present? %><p>Интервью <%= @plan["date"] %></p><% end %>
+  <% unless @scheduled %><p>Сегодня выходной по плану. Можно позаниматься заранее.</p><% end %>
+  <% task_url = ->(id) { @cards.key?(id) ? card_path(id) : lesson_path(id) } %>
+  <section>
+    <% if @resume %>
+      <p><%= link_to "Незавершённый тест · #{@titles[@resume]}", lesson_path(@resume, anchor: "practice") %></p>
+    <% end %>
+    <% if @next %>
+      <h2><%= link_to "Продолжить · #{@titles[@next]} →", task_url.call(@next) %></h2>
+    <% elsif @plan["items"].empty? %>
+      <h2><%= link_to "Начать диагностику →", card_path("d-1") %></h2>
+      <p>Пять тем по одному вопросу. Затем выбери задания в каталоге ниже.</p>
+    <% else %><h2>План выполнен</h2><% end %>
+    <p>Обязательные задания · <%= (@required & @done).size %> из <%= @required.size %> ·
+      весь план ≈ <%= @plan["items"].sum { |i| i["id"] == "d-6" ? 45 : 15 } %> мин</p>
+    <% @plan["items"].each do |item| %>
+      <p><%= @done.include?(item["id"]) ? "✓" : "○" %> <%= link_to @titles[item["id"]], task_url.call(item["id"]) %>
+      <%= "· дополнительно" if item["optional"] %></p>
+    <% end %>
+  </section>
+  <h2 id="report">Результаты</h2>
+  <div class="metrics">
+    <% { "Весь курс" => @report, "Мой план" => @scope }.each do |name, report| %>
+      <section><p class="section-label"><%= name %></p>
+        <h2><%= report.score ? "#{report.score}% · #{report.correct}/#{report.total}" : "Нет данных" %></h2>
+        <p>Тесты · <%= report.latest.size %>/<%= report.entries.size %> · цель <%= @plan["target"] %>%</p>
+        <progress max="100" value="<%= report.score || 0 %>"></progress>
+      </section>
+    <% end %>
+  </div>
+  <section>
+    <p>Подтверждено верных ответов · <%= @report.correct %> из <%= @entries.sum { |e| e.quiz["questions"].size } %></p>
+    <% if @report.score %>
+      <p>До цели по пройденным тестам · <%= [@plan["target"] - @report.score, 0].max.round(1) %> п. п.</p>
+    <% end %>
+    <h3>Что повторить</h3>
+    <% if @report.priorities.empty? %>Нет срочных повторений.<% end %>
+    <% @report.priorities.each do |a| %>
+      <p><%= link_to @titles[a.slug], lesson_path(a.slug, anchor: "practice") %> · <%= a.score %>/<%= a.data["total"] %> · повтор <%= @report.due[a.slug] %></p>
+      <% @report.mistakes(a).each do |q| %>
+        <p class="hint"><strong><%= q["skill"] %></strong> · <%= q["prompt"] %> <%= q["options"].find { |o| o["correct"] }["explanation"] %></p>
+      <% end %>
+    <% end %>
+    <details><summary>Модули и история попыток</summary>
+      <% @entries.group_by(&:module_name).each do |name, entries| %>
+        <% module_report = StudyReport.new(entries, @report.history) %>
+        <p><%= name %> · <%= module_report.score ? "#{module_report.score}%" : "нет данных" %> · <%= module_report.latest.size %>/<%= entries.size %></p>
+      <% end %>
+      <% @report.history.reverse_each do |a| %>
+        <p><%= link_to @titles[a.slug], lesson_path(a.slug) %> · v<%= a.data["version"] %> · <%= a.data["time"].first(10) %> · <%= a.complete? ? "#{a.score}/#{a.data["total"]}" : "в процессе" %>
+        <%= "· повтор #{@report.due[a.slug]}" if @report.latest[a.slug] == a %></p>
+      <% end %>
+    </details>
+    <h3>Самооценка · отдельно от тестов</h3>
+    <% @answers.values.group_by { |a| a["id"].first }.each do |group, answers| %>
+      <p><%= { "b" => "Behavioral", "r" => "Ревью", "d" => "Диагностика" }[group] %> · <%= answers.size %> ответов</p>
+      <% answers.flat_map { |a| @cards[a["id"]][:marks] }.uniq.each do |mark| %>
+        <% rows = answers.select { |a| @cards[a["id"]][:marks].include?(mark) } %>
+        <span class="hint"><%= mark %> <%= rows.count { |a| a["marks"].include?(@cards[a["id"]][:marks].index(mark).to_s) } %>/<%= rows.size %> · </span>
+      <% end %>
+    <% end %>
+  </section>
+  <h2 id="edit">Настроить план</h2>
+  <%= form_with url: study_path do |f| %>
+    <section>
+      <label>Цель <%= f.text_field :goal, value: @plan["goal"], required: true %></label>
+      <label>Дата интервью <%= f.date_field :date, value: @plan["date"] %></label>
+      <label>Целевой балл (%) <%= f.number_field :target, value: @plan["target"], min: 1, max: 100 %></label>
+      <p>Дни занятий · пусто означает каждый день</p>
+      <% %w[Пн Вт Ср Чт Пт Сб Вс].each_with_index do |day,i| %>
+        <label><%= check_box_tag "days[]", i+1, @plan["days"].include?((i+1).to_s) %> <%= day %></label>
+      <% end %>
+    </section>
+    <h2 id="library">Библиотека</h2>
+    <p>Поставь номер в плане рядом с заданием. Оставь поле пустым, чтобы убрать его из плана.</p>
+    <% { "Диагностика и интервью" => /^d-/, "Ревью" => /^r-/, "Behavioral" => /^b-/, "Технический курс" => /^\d/ }.each do |name, pattern| %>
+      <details open><summary><%= name %></summary>
+        <% @titles.each do |id,title| %>
+          <% next unless id.match?(pattern) %>
+          <% item = @plan["items"].find { |i| i["id"] == id } || {} %>
+          <div class="task-row">
+            <%= number_field_tag "order[#{id}]", item["rank"], min: 1, max: 999, placeholder: "№", aria: { label: "Порядок #{title}" } %>
+            <span><%= "✓ " if @done.include?(id) %><%= link_to title, task_url.call(id) %></span>
+            <label><%= check_box_tag "optional[#{id}]", "1", item["optional"] %> Доп.</label>
+          </div>
+        <% end %>
+      </details>
+    <% end %>
+    <div class="save-bar"><%= f.submit "Сохранить план", class: "primary-button" %></div>
+  <% end %>
+  <details><summary>Мои материалы · импорт 23 ответов из DOCX</summary>
+    <%= form_with url: study_import_path, multipart: true do |f| %>
+      <%= f.file_field :document, accept: ".docx", required: true %>
+      <%= f.submit "Предпросмотр", class: "secondary-button" %>
+    <% end %>
+  </details>
+</main>

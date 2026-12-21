@@ -1,0 +1,41 @@
+version: 1
+questions:
+  - id: q18-1
+    skill: Партиции
+    prompt: "У order.events шесть партиций. Склад и аналитика работают независимо. Что верно?"
+    options:
+      - text: "При стабильной раскладке order_id помогает направить события заказа в одну партицию."
+        correct: true
+        explanation: "Порядок Kafka ограничен партицией."
+      - text: "Восемь consumers группы получат восемь партиций одного шестипартиционного топика."
+        correct: false
+        explanation: "Одновременно назначить можно только шесть партиций."
+      - text: "Разные group IDs дают независимые offsets."
+        correct: true
+        explanation: "Каждая группа ведёт собственную позицию."
+  - id: q18-2
+    skill: Доставка
+    prompt: "Склад записал резерв в PostgreSQL и упал до commit offset. Что верно?"
+    options:
+      - text: "Kafka producer acks=all включает PostgreSQL в одну транзакцию."
+        correct: false
+        explanation: "Подтверждение брокера и commit БД имеют разные границы."
+      - text: "При at-least-once запись может прийти повторно."
+        correct: true
+        explanation: "После рестарта группа начинает с сохранённой позиции."
+      - text: "Уникальный event_id вместе с локальным резервом защищает эффект от повтора."
+        correct: true
+        explanation: "ID и эффект должны фиксироваться атомарно."
+  - id: q18-3
+    skill: Партиции
+    prompt: "В топике шесть partitions. В одной обычной consumer group восемь consumers. Что верно?"
+    options:
+      - text: "Все восемь одновременно обрабатывают каждую partition."
+        correct: false
+        explanation: "Одна partition назначается одному члену группы одновременно."
+      - text: "В устойчивом состоянии как минимум два consumer могут остаться без partition."
+        correct: true
+        explanation: "Параллелизм между consumers группы ограничен числом partitions."
+      - text: "Смена состава группы может вызвать перераспределение partitions."
+        correct: true
+        explanation: "После rebalance обработка продолжается с учётом зафиксированных offsets."

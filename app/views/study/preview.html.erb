@@ -1,0 +1,10 @@
+<main class="studio shell" data-turbo="false">
+  <h1>Проверить 23 личных ответа</h1>
+  <p>После подтверждения они заменят предыдущий импорт. Собственные черновики сохранятся.</p>
+  <%= form_with url: study_confirm_path do |f| %>
+    <%= f.hidden_field :token, value: @token %>
+    <%= button_tag "Сохранить в библиотеке", name: "save", value: "yes", class: "primary-button" %>
+    <%= button_tag "Отменить и удалить черновик", class: "secondary-button" %>
+  <% end %>
+  <% @preview.each_value do |text| %><section><%= simple_format(h(text)) %></section><% end %>
+</main>

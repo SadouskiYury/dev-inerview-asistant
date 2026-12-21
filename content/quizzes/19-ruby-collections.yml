@@ -1,0 +1,47 @@
+version: 1
+questions:
+  - id: q19-1
+    skill: Enumerable
+    prompt: "Что верно о методах Enumerable?"
+    options:
+      - text: "each_with_object заменяет аккумулятор возвращаемым значением блока."
+        correct: false
+        explanation: "На всех шагах передаётся один и тот же объект."
+      - text: "map возвращает результаты блока для элементов."
+        correct: true
+        explanation: "Блок вычисляет значение каждого элемента результата."
+      - text: "В reduce результат блока становится следующим аккумулятором."
+        correct: true
+        explanation: "При построении Hash нужно вернуть сам Hash после мутации."
+  - id: q19-2
+    skill: Enumerable
+    prompt: "Что вернёт этот Ruby-код?"
+    code: |
+      [1, 2, 1].each_with_object(Hash.new(0)) do |id, counts|
+        counts[id] += 1
+      end
+    options:
+      - text: "Hash с парами 1 => 2 и 2 => 1."
+        correct: true
+        explanation: "Итерации изменяют один объект counts, который возвращается целиком."
+      - text: "Массив [1, 1, 2]."
+        correct: false
+        explanation: "each_with_object возвращает аккумулятор, даже если блок вычисляет отдельные значения."
+      - text: "Число 2, которое вернул последний вызов блока."
+        correct: false
+        explanation: "Возвращаемое значение блока игнорируется."
+  - id: q19-3
+    skill: Enumerable
+    prompt: "Какие выражения возвращают массив квадратов [4, 9]?"
+    code: |
+      values = [2, 3]
+    options:
+      - text: "values.map { |n| n * n }"
+        correct: true
+        explanation: "map возвращает результат блока для каждого элемента."
+      - text: "values.each { |n| n * n }"
+        correct: false
+        explanation: "each возвращает исходный массив."
+      - text: "values.select { |n| n * n }"
+        correct: false
+        explanation: "select оставляет исходные элементы, поскольку оба результата блока truthy."

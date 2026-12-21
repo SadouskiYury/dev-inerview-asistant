@@ -1,0 +1,51 @@
+<%= turbo_frame_tag "workspace", data: { turbo_action: "advance" } do %>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <%= link_to root_path, class: "brand" do %>
+        <span class="brand-mark" aria-hidden="true">&gt;_</span>
+        Подготовка к интервью
+      <% end %>
+      <%= link_to "Мой план", study_path, class: "secondary-button", data: { turbo_frame: "_top" } %>
+    </div>
+  </header>
+  <div class="shell workspace">
+    <aside class="topic-rail" data-controller="course-progress"
+           data-action="quiz:progress@window->course-progress#refresh storage@window->course-progress#refresh">
+      <h2 class="section-label">Course Outline</h2>
+      <p class="course-progress" data-course-progress-target="summary"></p>
+      <nav aria-label="Course modules" class="topics">
+        <% @modules.each do |name, entries| %>
+          <details class="topic-module" <%= "open" if name == @lesson.module_name %>>
+            <summary><%= name %></summary>
+            <% entries.each do |entry| %>
+              <%= link_to lesson_path(entry.id), class: "topic",
+                          aria: { current: entry == @lesson ? "page" : nil },
+                          data: { course_progress_target: "lesson", stored: @saved&.dig(entry.id, "rows")&.size, **@progress.fetch(entry.id) } do %>
+                <span><%= entry.title %></span>
+                <span class="topic-status" data-status></span>
+              <% end %>
+            <% end %>
+          </details>
+        <% end %>
+      </nav>
+    </aside>
+    <main class="lesson">
+      <header class="lesson-heading">
+        <p class="section-label"><%= @lesson.module_name %> · <%= @index + 1 %>/<%= @lessons.size %></p>
+        <h1><%= @lesson.title %></h1>
+        <a class="jump-link" href="#practice" data-turbo="false">К самопроверке <span aria-hidden="true">↓</span></a>
+      </header>
+      <div class="lesson-copy"><article><%= render_lesson(@html, @lessons) %></article></div>
+      <%= render "snapshot" if @lesson.id == "01-locking-and-idempotency" %>
+      <%= render "quiz", quiz: @quiz, progress_key: @lesson.progress_key(@quiz) %>
+      <nav class="lesson-pagination" aria-label="Lesson navigation">
+        <% if @index.positive? %>
+          <%= link_to "← Previous lesson", lesson_path(@lessons.fetch(@index - 1).id), class: "secondary-button" %>
+        <% end %>
+        <% if (following = @lessons[@index + 1]) %>
+          <%= link_to "Next lesson →", lesson_path(following.id), class: "secondary-button lesson-next" %>
+        <% end %>
+      </nav>
+    </main>
+  </div>
+<% end %>

@@ -1,0 +1,41 @@
+version: 1
+questions:
+  - id: q15-1
+    skill: Загрузка связей
+    prompt: "Выводим 20 заказов и обращаемся к order.author для каждого. Что помогает предотвратить N+1?"
+    options:
+      - text: "Сравнить число SQL-запросов до и после."
+        correct: true
+        explanation: "Так видно, остался ли запрос на каждый заказ."
+      - text: "Достаточно вызвать joins(:author), association cache заполняется автоматически."
+        correct: false
+        explanation: "JOIN сам по себе не заполняет ассоциацию."
+      - text: "Загрузить авторов через preload(:author)."
+        correct: true
+        explanation: "Ассоциации будут загружены заранее."
+  - id: q15-2
+    skill: Загрузка связей
+    prompt: "Как выбрать пользователей с опубликованными постами и вывести все их посты?"
+    options:
+      - text: "JOIN с фильтром по published выбирает подходящих пользователей."
+        correct: true
+        explanation: "SQL проверяет условие на связанной таблице."
+      - text: "Для уникальных пользователей при совпадении нескольких постов подходит distinct."
+        correct: true
+        explanation: "Один пользователь может соответствовать нескольким строкам SQL JOIN."
+      - text: "JOIN автоматически загрузит все посты в association cache."
+        correct: false
+        explanation: "Отдельный preload загружает связь для вывода."
+  - id: q15-3
+    skill: Массовые операции
+    prompt: "Нужно массово поменять флаг у многих пользователей. Что важно знать об in_batches.update_all?"
+    options:
+      - text: "Обработка идёт порциями."
+        correct: true
+        explanation: "in_batches отдаёт relation для каждой порции."
+      - text: "Для каждой строки выполняется обычный цикл save с validations и callbacks."
+        correct: false
+        explanation: "update_all делает SQL-обновление без обычных model callbacks."
+      - text: "Если обязательное поведение живёт в model callbacks, стоит выбрать другой путь."
+        correct: true
+        explanation: "Батчи моделей позволяют явно запустить нужное поведение."

@@ -1,0 +1,10 @@
+- id: transactions
+  title: Транзакции и блокировки
+  lesson: transactions.md
+  quiz: transactions.yml
+- id: distributed
+  title: Распределённые системы
+- id: rails
+  title: Ruby и Rails
+- id: api
+  title: HTTP и API

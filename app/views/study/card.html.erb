@@ -1,0 +1,39 @@
+<main class="studio shell" data-turbo="false">
+  <%= link_to "← Мой план", study_path %>
+  <p role="status"><%= notice %></p>
+  <p class="section-label"><%= @id %> · Практика</p>
+  <h1><%= @card[:title] %></h1>
+  <p><%= @card[:task] || "Ответь вслух на английском. Для истории используй STAR, для ситуации объясни варианты и проверку результата." %></p>
+  <% if @personal %><details><summary>Мой оригинал из DOCX</summary><pre><%= @personal %></pre></details><% end %>
+  <%= form_with url: card_path(@id) do |f| %>
+    <% if @id.start_with?("b-") %>
+      <label>История · используй одно название в связанных ответах
+        <%= f.text_field :story, value: @answer["story"], list: "stories" %>
+      </label>
+      <datalist id="stories"><% @stories.pluck("story").uniq.each do |title| %><option value="<%= title %>"></option><% end %></datalist>
+      <% @stories.select { |a| a["story"] == @answer["story"] }.each do |a| %>
+        <%= link_to @cards[a["id"]][:title], card_path(a["id"]) %>
+      <% end %>
+    <% end %>
+    <label>Мой ответ <%= f.text_area :answer, value: @answer["answer"], required: true, rows: 5 %></label>
+    <% if @card[:patch] %>
+      <label>Промпт для AI <%= f.text_area :prompt, value: @answer["prompt"], rows: 4 %></label>
+      <details><summary>Показать патч</summary><pre><%= @card[:patch] %></pre></details>
+      <label>Вердикт и тест <%= f.text_area :verdict, value: @answer["verdict"], rows: 3 %></label>
+    <% end %>
+    <details><summary><%= @id.start_with?("b-") ? "Вымышленный пример" : "Разбор" %></summary>
+      <p><%= @card[:key] %></p>
+      <% if @id.start_with?("b-") %><p>What would you do differently next time?</p><% end %>
+    </details>
+    <section><h3>Самопроверка</h3>
+      <% @card[:marks].each_with_index do |mark,i| %>
+        <label><%= check_box_tag "marks[]", i, Array(@answer["marks"]).include?(i.to_s) %> <%= mark %></label>
+      <% end %>
+      <p><%= @answer["marks"]&.size || 0 %>/<%= @card[:marks].size %> · сохранено</p>
+      <%= f.submit "Сохранить ответ", class: "primary-button" %>
+    </section>
+  <% end %>
+  <% if (live? || recording?) %><%= render "interview" %><% end %>
+  <% next_id = @id.sub(/\d+$/) { |n| (n.to_i + 1).to_s } %>
+  <%= link_to "Следующее задание →", card_path(next_id) if PracticeCatalog.cards.key?(next_id) %>
+</main>

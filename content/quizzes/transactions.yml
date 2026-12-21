@@ -1,0 +1,13 @@
+version: 1
+questions:
+  - prompt: "Баланс был 100. Между двумя SELECT другая транзакция записала 150 и сделала COMMIT. Что верно при Read Committed?"
+    options:
+      - text: "Второй SELECT вернёт 150."
+        correct: true
+        explanation: "Второй запрос начался после COMMIT и видит изменение."
+      - text: "Оба SELECT обязаны вернуть 100."
+        correct: false
+        explanation: "В Read Committed снимок берётся для каждой команды."
+      - text: "Новый снимок берётся, даже если оба SELECT в одной транзакции."
+        correct: true
+        explanation: "Граница снимка здесь — команда SELECT."

@@ -1,0 +1,41 @@
+version: 1
+questions:
+  - id: q02-1
+    skill: EXPLAIN
+    prompt: "Sort отдал 10 строк, его дочерний Bitmap Heap Scan — 80 000. Какие выводы верны?"
+    options:
+      - text: "Sort рассмотрел 80 000 кандидатов."
+        correct: true
+        explanation: "Нижний узел определяет объём входа сортировки."
+      - text: "Составной индекс с нужным порядком может убрать Sort."
+        correct: true
+        explanation: "Limit сможет остановить упорядоченный обход."
+      - text: "База прочитала ровно 10 строк, потому что в запросе LIMIT 10."
+        correct: false
+        explanation: "LIMIT ограничил результат, но сортировка ещё обработала вход."
+  - id: q02-2
+    skill: Индексы
+    prompt: "Нужен top 20 игроков одного турнира по score DESC, id ASC. Что даёт индекс (tournament_id, score DESC, id ASC)?"
+    options:
+      - text: "Индекс всегда выбирается независимо от данных."
+        correct: false
+        explanation: "Planner сравнивает стоимость доступных планов."
+      - text: "Индекс совместим с фильтром и порядком сортировки запроса."
+        correct: true
+        explanation: "При подходящем плане PostgreSQL может пройти нужный диапазон в правильном порядке."
+      - text: "LIMIT позволяет остановиться после получения нужных строк при подходящем Index Scan."
+        correct: true
+        explanation: "Больше не требуется читать и сортировать весь турнир для вычисления top 20."
+  - id: q02-3
+    skill: EXPLAIN
+    prompt: "EXPLAIN ANALYZE для UPDATE показал реальные строки. Что произошло?"
+    options:
+      - text: "UPDATE был выполнен."
+        correct: true
+        explanation: "ANALYZE исполняет команду для сбора статистики."
+      - text: "Были доступны только оценки planner."
+        correct: false
+        explanation: "Реальные строки и время появляются после исполнения."
+      - text: "Все изменения автоматически отменились."
+        correct: false
+        explanation: "Нужна явная стратегия выполнения, например изолированная тестовая БД."
