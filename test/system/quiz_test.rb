@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/chrome_storage_reset"
 
 class QuizTest < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome

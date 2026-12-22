@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- **[main]** Use the Rails test server origin for Chrome storage cleanup in both browser suites, update CI actions for Node 24 and retain failure screenshots for five days.
+
 ### Added
 
 - **[main]** Added Rails language selection, a responsive header with a globe control, and checks for progress, navigation and terminology across both languages.
