@@ -13,3 +13,7 @@ application.register("course-progress", CourseProgressController)
 
 import InterviewController from "interview_controller"
 application.register("interview", InterviewController)
+
+document.addEventListener("change", event => {
+  if (event.target.id === "locale-picker") event.target.form.requestSubmit()
+})

@@ -9,7 +9,9 @@ class StudyStore
   end
 
   def self.reset_test!
-    raise unless Rails.env.test?
+    unless Rails.env.test? && path == Rails.root.join("storage", "test.sqlite3")
+      raise "Only the test database can be reset"
+    end
     FileUtils.rm_f(path)
   end
 

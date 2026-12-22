@@ -4,11 +4,12 @@ class StudyController < ApplicationController
   before_action :catalog, only: %i[index save]
   before_action :load_card, only: %i[card practice live record play erase]
   rescue_from ArgumentError, ActionController::ParameterMissing do
-    render plain: "Проверь данные и версию задания.", status: 422
+    render plain: t("messages.invalid"), status: 422
   end
 
   def index
     @plan = StudyStore.get("plan") || { "goal" => "Senior Ruby Backend", "target" => 80, "items" => [], "days" => [] }
+    @plan["goal"] = t("messages.goal") if @plan["goal"].blank? || @plan["goal"] == "Senior Ruby Backend"
     @answers = StudyStore.list("answer/").index_by { |row| row["id"] }
     @report = StudyReport.new(@entries)
     @required = @plan["items"].reject { |item| item["optional"] }.pluck("id")
@@ -28,9 +29,9 @@ class StudyController < ApplicationController
     end
     date = params[:date].presence
     Date.iso8601(date) if date
-    StudyStore.put("plan", { goal: params[:goal].to_s.first(120), date:, days: Array(params[:days]) & ("1".."7").to_a,
+    StudyStore.put("plan", { goal: (params[:goal] == t("messages.goal") ? nil : params[:goal].to_s.first(120)), date:, days: Array(params[:days]) & ("1".."7").to_a,
                              target: params[:target].to_i.clamp(1, 100), items: items.sort_by { |i| i[:rank] } })
-    redirect_to study_path, notice: "План сохранён"
+    redirect_to study_path, notice: t("messages.plan")
   end
 
   def attempt
@@ -59,10 +60,17 @@ class StudyController < ApplicationController
     row = params.permit(:answer, :story, :prompt, :verdict).to_h.transform_values { |v| v.to_s.first(12000) }
     raise ArgumentError if row["answer"].blank?
     StudyStore.put("answer/#{@id}", row.merge(id: @id, marks:, date: Date.current))
-    redirect_to card_path(@id), notice: "Ответ сохранён"
+    redirect_to card_path(@id), notice: t("messages.answer")
   end
 
   def preview
+    if request.get?
+      draft = StudyStore.get("draft")
+      return redirect_to study_path unless draft
+      @token, @preview = draft.values_at("token", "answers")
+      return
+    end
+
     @preview = PersonalDocument.parse(params[:document])
     @token = SecureRandom.uuid
     StudyStore.put("draft", { token: @token, answers: @preview })

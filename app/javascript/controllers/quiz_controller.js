@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["question", "summary"]
-  static values = { key: String, saved: Object, guest: Boolean }
+  static values = { key: String, saved: Object, guest: Boolean, labels: Object }
 
   connect() {
     this.results = {}
@@ -35,7 +35,7 @@ export default class extends Controller {
     const boxes = this.boxes(form)
     const selected = boxes.flatMap((box, index) => box.checked ? [index] : [])
     if (selected.length === 0) {
-      form.querySelector("[data-result]").textContent = "Select at least one option."
+      form.querySelector("[data-result]").textContent = this.labelsValue.empty
       return
     }
 
@@ -72,7 +72,7 @@ export default class extends Controller {
     const status = this.element.querySelector("[data-sync]")
     const button = this.element.querySelector("[data-import]")
     button.hidden = true
-    status.textContent = "Saving…"
+    status.textContent = this.labelsValue.saving
     this.queue = this.queue.then(async () => {
       const response = await fetch("/study/attempts", {
         method: "POST", keepalive: true,
@@ -85,10 +85,10 @@ export default class extends Controller {
       results.forEach((correct, i) => { this.results[i].correct = correct })
       button.hidden = true
       this.render()
-      status.textContent = "Saved to SQLite"
+      status.textContent = this.labelsValue.saved
     }).catch(() => {
       if (this.token !== token) return
-      status.textContent = "Could not save your attempt. Try again."
+      status.textContent = this.labelsValue.failed
       button.hidden = false
     })
   }
@@ -100,7 +100,7 @@ export default class extends Controller {
     this.element.classList.toggle("quiz-finished", finished)
     this.summaryTarget.hidden = !finished
     const score = this.summaryTarget.querySelector("[data-score]")
-    score.textContent = finished ? `Correct: ${attempts.filter(attempt => attempt.correct).length} of ${attempts.length}` : ""
+    score.textContent = finished ? this.labelsValue.score.replace("{score}", attempts.filter(a => a.correct).length).replace("{total}", attempts.length) : ""
 
     this.questionTargets.forEach((question, index) => {
       question.hidden = !finished && index !== this.index

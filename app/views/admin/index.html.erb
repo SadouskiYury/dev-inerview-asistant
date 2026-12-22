@@ -1,25 +1,25 @@
 <main class="studio shell" data-turbo="false">
-  <p class="section-label">Admin · <%= current_account["login"] %></p>
-  <h1>Workspace access</h1>
+  <p class="section-label"><%= t("workspace.admin.admin") %> · <%= current_account["login"] %></p>
+  <h1><%= t("workspace.admin.access") %></h1>
   <p role="status"><%= notice %></p>
-  <%= link_to "Open my Behavioral interviews →", behavioral_path %>
+  <%= link_to t("workspace.admin.behavioral"), behavioral_path %>
   <section>
-    <h2>Accounts</h2>
+    <h2><%= t("workspace.admin.accounts") %></h2>
     <% @users.each do |user| %>
-      <h3><%= user["login"] %> · <%= user["role"] %> <%= "· owner" if user["owner"] %> <%= "· blocked" if user["blocked"] %></h3>
+      <h3><%= user["login"] %> · <%= t("workspace.admin.#{user["role"]}") %> <%= t("workspace.admin.owner") if user["owner"] %> <%= t("workspace.admin.blocked") if user["blocked"] %></h3>
       <% next if user["owner"] || user["login"] == current_account["login"] || (!owner? && user["role"] == "admin") %>
       <%= form_with url: admin_user_path(user["login"]), method: :patch do |f| %>
-        <label>Role <%= f.select :role, owner? ? %w[learner admin] : %w[learner], selected: user["role"] %></label>
-        <label><%= check_box_tag :blocked, "1", user["blocked"] %> Block access</label>
-        <%= f.submit "Update access", class: "secondary-button" %>
+        <label><%= t("workspace.admin.role") %> <%= f.select :role, (owner? ? %w[learner admin] : %w[learner]).map { |role| [t("workspace.admin.#{role}"), role] }, selected: user["role"] %></label>
+        <label><%= check_box_tag :blocked, "1", user["blocked"] %> <%= t("workspace.admin.block") %></label>
+        <%= f.submit t("workspace.admin.update"), class: "secondary-button" %>
       <% end %>
     <% end %>
   </section>
   <section>
-    <h2>Add a learner</h2>
+    <h2><%= t("workspace.admin.add") %></h2>
     <%= form_with url: admin_users_path do %>
       <%= render "sessions/fields", creating: true %>
-      <%= submit_tag "Create learner", class: "primary-button" %>
+      <%= submit_tag t("workspace.admin.create"), class: "primary-button" %>
     <% end %>
   </section>
 </main>

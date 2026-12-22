@@ -130,8 +130,25 @@ class PracticeCatalog
       cards["r-#{i+1}"] = row.symbolize_keys.merge(marks: REVIEW)
     end
     DIAGNOSTICS.each_with_index do |card, i|
-      cards["d-#{i+1}"] = card
+      cards["d-#{i+1}"] = card.dup
     end
-    cards
+    return cards unless I18n.locale == :ru
+
+    translations = YAML.safe_load_file(Rails.root.join("content/practice.ru.yml"))
+    cards.each do |id, card|
+      card.merge!(translations.fetch(id).symbolize_keys)
+      card[:marks] = russian_marks(id) unless id.start_with?("d-")
+    end
   end
+
+  def self.russian_marks(id)
+    return ["Воспроизведение", "Первопричина", "Проверяемый запрос к ИИ", "Решение", "Регрессионный тест"] if id.start_with?("r-")
+
+    case id.delete_prefix("b-").to_i
+    when 5..15 then ["Контекст", "Мои действия", "Результат", "Вывод"]
+    when 20..23 then ["Уточняющий вопрос", "Варианты", "Решение", "Проверка"]
+    else ["Конкретика", "Пример", "Структура", "Ясность"]
+    end
+  end
+  private_class_method :russian_marks
 end

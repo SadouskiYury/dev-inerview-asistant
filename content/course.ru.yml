@@ -1,0 +1,34 @@
+modules:
+  Databases: Базы данных
+  Ruby and Rails: Ruby и Rails
+  Networking and API: Сети и API
+  Brokers and Data Stores: Брокеры и хранилища данных
+  System Design: Проектирование систем
+lessons:
+  00-databases-overview: Основы баз данных
+  01-locking-and-idempotency: Взаимодействие транзакций
+  02-indexes-explain: Индексы и EXPLAIN
+  03-sql-ranking: Реляционная модель данных
+  04-postgres-maintenance: Обслуживание PostgreSQL
+  05-postgres-scaling: Масштабирование распределённых систем
+  06-cap-acid-base: Согласованность при сбоях
+  07-saga-and-2pc: Сага и двухфазная фиксация
+  08-http-idempotency: Методы HTTP и идемпотентность
+  09-api-contracts: Контракты API и пагинация
+  10-outbox-and-resilience: Надёжная доставка событий
+  11-isolation-indexes-cache: Стратегии кеширования и обновления данных
+  12-authorization: Авторизация в Rails
+  13-payment-ledger: Учёт и сверка платежей
+  14-ruby-runtime: Внутреннее устройство Ruby
+  15-rails-core: Работа с Active Record
+  16-brokers-and-stores: Выбор брокера сообщений
+  17-fundamentals: Алгоритмы и оценка сложности
+  18-kafka: Как работает Kafka
+  19-ruby-collections: Коллекции Ruby и Enumerable
+  20-rails-request-and-mvc: Обработка запроса в Rails
+  21-rails-concurrency: Надёжная обработка операций в Rails
+  22-networking: Путь от адреса страницы до Rails
+  23-system-design: Проектирование оформления заказа
+  24-redis-and-search: Redis и Elasticsearch
+  25-ruby-concurrency: Конкурентность в Ruby
+  26-system-design-patterns: Проектирование с учётом сбоев

@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   post "admin/users", to: "admin#create"
   patch "admin/users/:login", to: "admin#update", as: :admin_user
   get "behavioral", to: "study#behavioral"
+  post "locale", to: "locales#update"
   root "lessons#show"
   get "lessons/:id", to: "lessons#show", as: :lesson
   get "study", to: "study#index"
@@ -14,7 +15,7 @@ Rails.application.routes.draw do
   post "study/attempts", to: "study#attempt"
   get "study/cards/:id", to: "study#card", as: :card
   post "study/cards/:id", to: "study#practice"
-  post "study/import", to: "study#preview"
+  match "study/import", to: "study#preview", via: %i[get post]
   post "study/confirm", to: "study#confirm"
   post "study/live", to: "study#live"
   post "study/audio/:id", to: "study#record"

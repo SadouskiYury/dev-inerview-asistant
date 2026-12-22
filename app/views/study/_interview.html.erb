@@ -1,20 +1,20 @@
-<section data-controller="interview" data-interview-id-value="<%= @id %>">
+<section data-controller="interview" data-interview-messages-value="<%= t("workspace.audio_status").to_json %>" data-interview-id-value="<%= @id %>">
   <% if live? %>
-    <h2>Диалог · два уточнения</h2>
-    <p>Локальная модель Ollama получит только вопрос и новую реплику. При недоступности модели появится готовый вопрос.</p>
+    <h2><%= t("workspace.interview.heading") %></h2>
+    <p><%= t("workspace.interview.notice") %></p>
     <div data-interview-target="history"></div>
-    <textarea aria-label="Реплика" maxlength="2000" data-interview-target="reply"></textarea>
-    <button class="secondary-button" data-action="interview#ask">Отправить реплику модели</button>
+    <textarea aria-label="<%= t("workspace.interview.reply") %>" maxlength="2000" data-interview-target="reply"></textarea>
+    <button class="secondary-button" data-action="interview#ask"><%= t("workspace.interview.send") %></button>
   <% end %>
   <% if recording? %>
-    <h2>Запись · до 90 секунд</h2>
-    <p>Микрофон используется для самопрослушивания. Аудио не отправляется модели. Сохранение заменит предыдущую запись.</p>
-    <button class="secondary-button" data-action="interview#start">Включить микрофон</button>
-    <button class="secondary-button" data-action="interview#stop">Остановить</button>
+    <h2><%= t("workspace.interview.audio") %></h2>
+    <p><%= t("workspace.interview.privacy") %></p>
+    <button class="secondary-button" data-action="interview#start"><%= t("workspace.interview.start") %></button>
+    <button class="secondary-button" data-action="interview#stop"><%= t("workspace.interview.stop") %></button>
     <audio controls data-interview-target="player" <%= "src=/study/audio/#{@id}" if @audio %>></audio>
-    <label>Расшифровка вручную <textarea data-interview-target="transcript"><%= @audio&.dig("transcript") %></textarea></label>
-    <button class="secondary-button" data-action="interview#save">Сохранить запись и текст</button>
-    <%= button_to "Удалить запись и текст", "/study/audio/#{@id}", method: :delete if @audio %>
+    <label><%= t("workspace.interview.transcript") %> <textarea data-interview-target="transcript"><%= @audio&.dig("transcript") %></textarea></label>
+    <button class="secondary-button" data-action="interview#save"><%= t("workspace.interview.save") %></button>
+    <%= button_to t("workspace.interview.delete"), "/study/audio/#{@id}", method: :delete if @audio %>
   <% end %>
   <p role="status" data-interview-target="status"></p>
 </section>

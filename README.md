@@ -1,6 +1,10 @@
 # Interview Prep
 
-A local Rails trainer for backend interviews. Study Ruby and Rails, diagnose incidents, review proposed fixes, and practice behavioral answers in English.
+A local Rails trainer for backend interviews. Study Ruby and Rails, diagnose incidents, review proposed fixes, and practice behavioral answers in English or Russian. Use the globe in the header to change languages.
+
+## Checks
+
+The [Tests workflow](.github/workflows/tests.yml) runs Rails, RSpec, JavaScript and headless Chrome checks on pushes and pull requests. It can also be started manually in GitHub Actions. Test accounts and study data are created locally during each run.
 
 ## Run locally
 

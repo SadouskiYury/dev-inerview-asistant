@@ -18,7 +18,7 @@ module LessonsHelper
       wrapper["class"] = "lesson-table-scroll"
       wrapper["tabindex"] = "0"
       wrapper["role"] = "region"
-      wrapper["aria-label"] = "Таблица урока"
+      wrapper["aria-label"] = t("course.table")
       table.add_previous_sibling(wrapper)
       wrapper.add_child(table)
     end

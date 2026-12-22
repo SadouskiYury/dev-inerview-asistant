@@ -1,7 +1,9 @@
 ENV["RAILS_ENV"] = "test"
 require_relative "../config/environment"
+abort "Tests require RAILS_ENV=test" unless Rails.env.test?
 require "rspec/rails"
 require "capybara/rspec"
+require_relative "../test/support/chrome_storage_reset"
 
 RSpec.configure do |config|
   config.before { StudyStore.reset_test! }

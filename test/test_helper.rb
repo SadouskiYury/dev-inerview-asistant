@@ -1,5 +1,6 @@
-ENV["RAILS_ENV"] ||= "test"
+ENV["RAILS_ENV"] = "test"
 require_relative "../config/environment"
+abort "Tests require RAILS_ENV=test" unless Rails.env.test?
 require "rails/test_help"
 
 module ActiveSupport
